@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="mute_30"
+        android:icon="@drawable/ic_shortcut"
+        android:shortcutShortLabel="@string/shortcut_30">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="gutenacht://quick/30"
+            android:targetPackage="de.gutenacht"
+            android:targetClass="de.gutenacht.system.QuickActionActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="mute_60"
+        android:icon="@drawable/ic_shortcut"
+        android:shortcutShortLabel="@string/shortcut_60">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="gutenacht://quick/60"
+            android:targetPackage="de.gutenacht"
+            android:targetClass="de.gutenacht.system.QuickActionActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="mute_480"
+        android:icon="@drawable/ic_shortcut"
+        android:shortcutShortLabel="@string/shortcut_480">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="gutenacht://quick/480"
+            android:targetPackage="de.gutenacht"
+            android:targetClass="de.gutenacht.system.QuickActionActivity" />
+    </shortcut>
+</shortcuts>
