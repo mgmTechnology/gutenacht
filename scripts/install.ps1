@@ -46,6 +46,9 @@ if ($result -match '^\s*Success\s*$') {
     # Diagnose: welche App stellt den naechsten "Wecker"?
     & $adb -s $serial shell dumpsys alarm 2>&1 | Select-String 'Next alarm clock information' -Context 0,6 |
         ForEach-Object { Write-Log $_.Line; $_.Context.PostContext | ForEach-Object { Write-Log $_ } }
+    Write-Log '--- Wecker-Eintraege ---'
+    & $adb -s $serial shell dumpsys alarm 2>&1 | Select-String 'Alarm clock:' -Context 6,4 | Select-Object -First 8 |
+        ForEach-Object { $_.Context.PreContext + $_.Line + $_.Context.PostContext | ForEach-Object { Write-Log $_ } }
     Write-Log 'ERGEBNIS=OK'
     exit 0
 }
