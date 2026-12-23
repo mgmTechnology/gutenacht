@@ -1,6 +1,5 @@
 package de.gutenacht.ui.main
 
-import android.app.AlarmManager
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -63,6 +62,7 @@ import de.gutenacht.R
 import de.gutenacht.data.model.MuteMode
 import de.gutenacht.data.model.Settings
 import de.gutenacht.domain.TimerLogic
+import de.gutenacht.system.nextWakeAlarmMillis
 import de.gutenacht.ui.components.AppCard
 import de.gutenacht.ui.components.DurationDialog
 import de.gutenacht.ui.components.FaqAccordion
@@ -288,7 +288,7 @@ private fun TimerCard(state: UiState, actions: MainActions) {
 @Composable
 private fun NextAlarmButton(now: Long, onPick: (Long) -> Unit) {
     val context = LocalContext.current
-    val alarm = context.getSystemService(AlarmManager::class.java).nextAlarmClock?.triggerTime ?: return
+    val alarm = context.nextWakeAlarmMillis() ?: return
     if (alarm - now !in 60_000L..86_400_000L) return
     OutlinedButton(
         onClick = { onPick(alarm) },

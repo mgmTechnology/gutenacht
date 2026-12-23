@@ -43,12 +43,6 @@ $result = @(& $adb -s $serial install -r $apk 2>&1 | ForEach-Object { "$_" })
 $result | ForEach-Object { Write-Log $_ }
 if ($result -match '^\s*Success\s*$') {
     & $adb -s $serial shell am start -n de.gutenacht/.ui.MainActivity 2>&1 | ForEach-Object { Write-Log "$_" }
-    # Diagnose: welche App stellt den naechsten "Wecker"?
-    & $adb -s $serial shell dumpsys alarm 2>&1 | Select-String 'Next alarm clock information' -Context 0,6 |
-        ForEach-Object { Write-Log $_.Line; $_.Context.PostContext | ForEach-Object { Write-Log $_ } }
-    Write-Log '--- Wecker-Eintraege ---'
-    & $adb -s $serial shell dumpsys alarm 2>&1 | Select-String 'Alarm clock:' -Context 6,4 | Select-Object -First 8 |
-        ForEach-Object { $_.Context.PreContext + $_.Line + $_.Context.PostContext | ForEach-Object { Write-Log $_ } }
     Write-Log 'ERGEBNIS=OK'
     exit 0
 }

@@ -1,6 +1,5 @@
 package de.gutenacht.system
 
-import android.app.AlarmManager
 import android.content.ComponentName
 import android.content.Context
 import android.service.quicksettings.TileService
@@ -61,9 +60,9 @@ class TimerController(
     suspend fun startPlanned(): Boolean {
         val plan = repo.currentSettings().plan
         if (!plan.enabled) return true
-        val alarm = context.getSystemService(AlarmManager::class.java).nextAlarmClock
+        val alarm = context.nextWakeAlarmMillis()
             ?.takeIf { plan.endAtAlarm }
-            ?.let { Instant.ofEpochMilli(it.triggerTime).atZone(ZoneId.systemDefault()) }
+            ?.let { Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()) }
         val end = TimerLogic.planEnd(
             ZonedDateTime.now(),
             LocalTime.of(plan.endMinute / 60, plan.endMinute % 60),
