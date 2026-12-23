@@ -53,7 +53,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun extend() = viewModelScope.launch {
-        container.timer.extend(TimerService.EXTEND_MINUTES)
+        container.timer.extend(container.repo.currentSettings().extendMinutes)
         TimerService.start(getApplication(), TimerService.ACTION_SHOW)
     }
 

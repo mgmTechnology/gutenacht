@@ -135,7 +135,7 @@ private fun StatusArea(state: UiState, actions: MainActions) {
             )
             Text(stringResource(R.string.status_until, until), color = Secondary)
             Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedButton(onClick = actions.extend) { Text(stringResource(R.string.action_extend)) }
+                OutlinedButton(onClick = actions.extend) { Text(stringResource(R.string.action_extend, state.settings.extendMinutes)) }
                 Button(onClick = actions.stop) { Text(stringResource(R.string.action_stop)) }
             }
         }

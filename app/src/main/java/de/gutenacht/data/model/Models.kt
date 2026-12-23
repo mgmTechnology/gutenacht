@@ -21,6 +21,7 @@ data class NightPlan(
     val endMinute: Int = 6 * 60 + 30,
     val days: Set<Int> = (1..7).toSet(),
     val mode: MuteMode = MuteMode.DND,
+    val endAtAlarm: Boolean = false,
 )
 
 data class Settings(
@@ -32,5 +33,6 @@ data class Settings(
     val widgetPresets: List<Int> = listOf(30, 60, 120),
     val tileMinutes: Int = 30,
     val notifyOnEnd: Boolean = false,
+    val extendMinutes: Int = 15,
     val plan: NightPlan = NightPlan(),
 )

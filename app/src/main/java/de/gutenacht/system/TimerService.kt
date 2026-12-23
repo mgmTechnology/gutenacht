@@ -40,7 +40,7 @@ class TimerService : Service() {
                 ACTION_EXPIRE -> timer.expire()
                 ACTION_STOP -> timer.stop()
                 ACTION_EXTEND -> {
-                    timer.extend(EXTEND_MINUTES)
+                    timer.extend(container.repo.currentSettings().extendMinutes)
                     true
                 }
                 ACTION_PLAN_START -> {
@@ -64,7 +64,8 @@ class TimerService : Service() {
 
             val state = container.repo.currentTimer()
             if (state.isActive) {
-                Notifications.update(this@TimerService, state)
+                val step = container.repo.currentSettings().extendMinutes
+                Notifications.update(this@TimerService, state, step)
             } else {
                 ServiceCompat.stopForeground(this@TimerService, ServiceCompat.STOP_FOREGROUND_REMOVE)
                 stopSelf(startId)
@@ -85,7 +86,6 @@ class TimerService : Service() {
         const val ACTION_EXTEND = "extend"
         const val ACTION_RESTORE = "restore"
         const val ACTION_PLAN_START = "plan_start"
-        const val EXTEND_MINUTES = 15
 
         fun intent(context: Context, action: String): Intent =
             Intent(context, TimerService::class.java).setAction(action)

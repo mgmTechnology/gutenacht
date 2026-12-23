@@ -1,5 +1,6 @@
 package de.gutenacht.system
 
+import android.app.AlarmManager
 import android.content.ComponentName
 import android.content.Context
 import android.service.quicksettings.TileService
@@ -14,7 +15,9 @@ import de.gutenacht.tile.MuteTileService
 import de.gutenacht.widget.MuteWidget
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.time.Instant
 import java.time.LocalTime
+import java.time.ZoneId
 import java.time.ZonedDateTime
 
 /**
@@ -58,9 +61,13 @@ class TimerController(
     suspend fun startPlanned(): Boolean {
         val plan = repo.currentSettings().plan
         if (!plan.enabled) return true
-        val end = TimerLogic.nextOccurrence(
+        val alarm = context.getSystemService(AlarmManager::class.java).nextAlarmClock
+            ?.takeIf { plan.endAtAlarm }
+            ?.let { Instant.ofEpochMilli(it.triggerTime).atZone(ZoneId.systemDefault()) }
+        val end = TimerLogic.planEnd(
             ZonedDateTime.now(),
             LocalTime.of(plan.endMinute / 60, plan.endMinute % 60),
+            alarm,
         ).toInstant().toEpochMilli()
         val running = repo.currentTimer()
         return start(if (running.isActive) maxOf(end, running.endTimeMillis) else end, plan.mode)

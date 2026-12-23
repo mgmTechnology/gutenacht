@@ -20,7 +20,7 @@ object Notifications {
     private const val ID_ENDED = 3
 
     /** Countdown zählt das System selbst, keine sekündlichen Updates nötig. */
-    fun timer(context: Context, state: TimerState?): Notification {
+    fun timer(context: Context, state: TimerState?, extendMinutes: Int = 15): Notification {
         val builder = base(context).setOngoing(true).setContentTitle(context.getString(R.string.notif_title))
         if (state != null) {
             val until = DateFormat.getTimeFormat(context).format(Date(state.endTimeMillis))
@@ -30,14 +30,14 @@ object Notifications {
                 .setUsesChronometer(true)
                 .setChronometerCountDown(true)
                 .setOnlyAlertOnce(true)
-                .addAction(0, context.getString(R.string.action_extend), action(context, TimerService.ACTION_EXTEND, 1))
+                .addAction(0, context.getString(R.string.action_extend, extendMinutes), action(context, TimerService.ACTION_EXTEND, 1))
                 .addAction(0, context.getString(R.string.action_stop), action(context, TimerService.ACTION_STOP, 2))
         }
         return builder.build()
     }
 
-    fun update(context: Context, state: TimerState) =
-        manager(context).notify(ID_TIMER, timer(context, state))
+    fun update(context: Context, state: TimerState, extendMinutes: Int) =
+        manager(context).notify(ID_TIMER, timer(context, state, extendMinutes))
 
     fun showRestoreFailed(context: Context) = manager(context).notify(
         ID_ERROR,

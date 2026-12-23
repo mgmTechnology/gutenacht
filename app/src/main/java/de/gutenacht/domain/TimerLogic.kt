@@ -54,6 +54,18 @@ object TimerLogic {
             .map { it.atTime(start).atZone(now.zone) }
             .firstOrNull { it.isAfter(now) }
 
+    /**
+     * Ende des Nachtplans. Ein Wecker ersetzt die feste Zeit, wenn er mindestens eine Stunde
+     * entfernt ist und höchstens drei Stunden nach der festen Zeit klingelt.
+     */
+    fun planEnd(now: ZonedDateTime, end: LocalTime, alarm: ZonedDateTime?): ZonedDateTime {
+        val fixed = nextOccurrence(now, end)
+        val usable = alarm != null &&
+            !alarm.isBefore(now.plusHours(1)) &&
+            !alarm.isAfter(fixed.plusHours(3))
+        return if (usable) alarm!! else fixed
+    }
+
     /** Die nächsten halben Stunden, mindestens 10 Minuten in der Zukunft. */
     fun halfHourSlots(now: ZonedDateTime, count: Int): List<ZonedDateTime> {
         var slot = now.truncatedTo(ChronoUnit.HOURS)

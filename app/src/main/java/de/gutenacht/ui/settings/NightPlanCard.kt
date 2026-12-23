@@ -59,6 +59,10 @@ fun NightPlanCard(plan: NightPlan, onChange: (NightPlan) -> Unit) {
                         Text(stringResource(R.string.plan_to, label(plan.endMinute)))
                     }
                 }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.plan_end_at_alarm), Modifier.weight(1f))
+                    Switch(plan.endAtAlarm, { onChange(plan.copy(endAtAlarm = it)) })
+                }
                 SectionTitle(stringResource(R.string.plan_days))
                 Row(
                     Modifier.horizontalScroll(rememberScrollState()),

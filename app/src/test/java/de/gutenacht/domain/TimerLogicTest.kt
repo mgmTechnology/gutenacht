@@ -55,6 +55,18 @@ class TimerLogicTest {
         assertNull(TimerLogic.nextPlanStart(at(15, 0), LocalTime.of(22, 30), emptySet()))
     }
 
+    @Test fun planEndsWithAlarm() {
+        val alarm = at(6, 0).plusDays(1)
+        assertEquals(alarm, TimerLogic.planEnd(at(22, 30), LocalTime.of(6, 30), alarm))
+    }
+
+    @Test fun planIgnoresNapAndLateAlarm() {
+        val fixed = at(6, 30).plusDays(1)
+        assertEquals(fixed, TimerLogic.planEnd(at(22, 30), LocalTime.of(6, 30), at(23, 0)))
+        assertEquals(fixed, TimerLogic.planEnd(at(22, 30), LocalTime.of(6, 30), at(12, 0).plusDays(1)))
+        assertEquals(fixed, TimerLogic.planEnd(at(22, 30), LocalTime.of(6, 30), null))
+    }
+
     @Test fun halfHourSlotsSkipTooClose() {
         val slots = TimerLogic.halfHourSlots(at(10, 55), 3)
         assertEquals(listOf(at(11, 30), at(12, 0), at(12, 30)), slots)

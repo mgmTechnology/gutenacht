@@ -75,4 +75,4 @@ der jeweils eingecheckte Build-Code ohne Rückfrage auf dem Rechner. Ende mit St
 - [ ] "Bis zum Wecker"
 
 ## Nicht enthalten
-Kalender-Sync, Geofencing, VIP-Ausnahmen, englische Übersetzung.
+Kalender-Sync, Geofencing, VIP-Ausnahmen.

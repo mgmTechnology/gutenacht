@@ -62,6 +62,16 @@ fun SettingsScreen(
         }
         AppCard {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SectionTitle(stringResource(R.string.setting_extend))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(5, 15, 30).forEach { minutes ->
+                        FilterChip(
+                            selected = settings.extendMinutes == minutes,
+                            onClick = { onChange { it.copy(extendMinutes = minutes) } },
+                            label = { Text(TimerLogic.durationLabel(minutes)) },
+                        )
+                    }
+                }
                 SectionTitle(stringResource(R.string.setting_tile))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(30, 60).forEach { minutes ->

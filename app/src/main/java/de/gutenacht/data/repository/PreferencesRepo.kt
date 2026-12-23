@@ -42,6 +42,8 @@ class PreferencesRepo(private val context: Context) {
         val planEnd = intPreferencesKey("plan_end")
         val planDays = stringPreferencesKey("plan_days")
         val planMode = stringPreferencesKey("plan_mode")
+        val planAlarm = booleanPreferencesKey("plan_end_at_alarm")
+        val extend = intPreferencesKey("extend_minutes")
     }
 
     val timerState: Flow<TimerState> =
@@ -80,6 +82,8 @@ class PreferencesRepo(private val context: Context) {
             prefs[Keys.planEnd] = s.plan.endMinute
             prefs[Keys.planDays] = s.plan.days.joinToString(",")
             prefs[Keys.planMode] = s.plan.mode.name
+            prefs[Keys.planAlarm] = s.plan.endAtAlarm
+            prefs[Keys.extend] = s.extendMinutes
         }
     }
 
@@ -102,12 +106,14 @@ class PreferencesRepo(private val context: Context) {
             widgetPresets = intList(p[Keys.widget], d.widgetPresets),
             tileMinutes = p[Keys.tile] ?: d.tileMinutes,
             notifyOnEnd = p[Keys.notifyOnEnd] ?: d.notifyOnEnd,
+            extendMinutes = p[Keys.extend] ?: d.extendMinutes,
             plan = NightPlan(
                 enabled = p[Keys.planEnabled] ?: d.plan.enabled,
                 startMinute = p[Keys.planStart] ?: d.plan.startMinute,
                 endMinute = p[Keys.planEnd] ?: d.plan.endMinute,
                 days = p[Keys.planDays]?.split(",")?.mapNotNull(String::toIntOrNull)?.toSet() ?: d.plan.days,
                 mode = p[Keys.planMode]?.let(::modeOf) ?: d.plan.mode,
+                endAtAlarm = p[Keys.planAlarm] ?: d.plan.endAtAlarm,
             ),
         )
     }
