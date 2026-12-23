@@ -42,7 +42,7 @@
     <string name="plan_from">From %1$s</string>
     <string name="plan_to">To %1$s</string>
     <string name="plan_days">Starts on these days</string>
-    <string name="until_alarm">Until alarm (%1$s)</string>
+    <string name="until_alarm">Use alarm time (%1$s)</string>
     <string name="shortcut_30">Mute 30 min</string>
     <string name="shortcut_60">Mute 1 h</string>
     <string name="shortcut_480">Mute 8 h</string>
@@ -56,7 +56,6 @@
     <string name="wake_test">Test now</string>
     <string name="wake_volume_zero">Alarm volume is 0</string>
     <string name="wake_allow_fullscreen">Allow full screen while ringing</string>
-    <string name="or_for">or mute for</string>
     <string name="setting_large_text">Large text</string>
     <string name="faq_use_body">Choose a mode, set the time and tap “Muted until”. For short breaks tap a duration.</string>
     <string name="setting_priority_chats">Let priority chats through Do not disturb</string>
@@ -64,9 +63,8 @@
     <string name="state_on">On</string>
     <string name="state_off">Off</string>
     <string name="intro_title">How Gute Nacht works</string>
-    <string name="intro_body">1. Choose how quiet the phone should be.\n2. Set the time and tap “Muted until”, or pick a short duration.\n3. The app then restores the sound by itself.\n\nThe alarm has its own tab. The gear opens night schedule and settings.</string>
+    <string name="intro_body">Mute: choose how quiet and how long, then start. Sound returns by itself.\n\nAlarm: separate tab.\n\nThe gear opens night schedule and settings.</string>
     <string name="intro_ok">Got it</string>
-    <string name="hint_until">Change the time with −15/+15 or by tapping it. Sound then returns by itself.</string>
     <string name="hint_wake">The alarm rings at the set time, whether the phone is muted or not.</string>
     <string name="hint_priority_chats">For Do not disturb. To mark a chat: long-press its notification and choose “Priority”.</string>
     <string name="hint_media">Mutes music and videos too. The previous volume is restored afterwards.</string>
@@ -90,11 +88,17 @@
     <string name="now_vibrate">Phone now: vibrate only</string>
     <string name="now_silent">Phone now: silent</string>
     <string name="now_dnd">Phone now: do not disturb</string>
-    <string name="mode_question">What should happen during quiet time?</string>
     <string name="mode_dnd_sub">No sound, no vibration. Only the alarm rings.</string>
     <string name="mode_dnd_sub_priority">No sound, no vibration. Except alarms and priority chats.</string>
     <string name="mode_vibrate_sub">No ringtone, the phone buzzes for calls and messages.</string>
-    <string name="tab_quiet">Quiet</string>
+    <string name="tab_quiet">Mute</string>
     <string name="tab_wake_on">Alarm (%1$s)</string>
     <string name="tab_wake_off">Alarm (off)</string>
+    <string name="timer_title">Mute for a while</string>
+    <string name="timer_sub">Ends by itself, then sound returns.</string>
+    <string name="step_how">1. How quiet?</string>
+    <string name="step_duration">2. How long?</string>
+    <string name="step_start">3. Start</string>
+    <string name="until_time">Until a time</string>
+    <string name="start_button">Start %1$s until %2$s</string>
 </resources>

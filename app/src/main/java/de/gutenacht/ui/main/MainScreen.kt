@@ -21,6 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -43,7 +44,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.selectable
@@ -57,7 +57,6 @@ import de.gutenacht.domain.TimerLogic
 import de.gutenacht.system.nextWakeAlarmMillis
 import de.gutenacht.ui.components.AppCard
 import de.gutenacht.ui.components.Hint
-import de.gutenacht.ui.components.PillButton
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
@@ -92,13 +91,13 @@ fun MainScreen(state: UiState, actions: MainActions) {
                 // Während ein Timer läuft, zählen nur Restzeit, Verlängern und Beenden.
                 ActiveTimer(state, actions)
             } else {
-                Text(stringResource(R.string.mode_question), style = MaterialTheme.typography.titleSmall)
-                ModeSelector(state.settings) { mode -> actions.updateSettings { it.copy(mode = mode) } }
                 TimerCard(state, actions)
-                OutlinedButton(onClick = actions.makeNormal, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.action_stop), style = MaterialTheme.typography.titleMedium)
+                if (!isPhoneNormal(state.now)) {
+                    OutlinedButton(onClick = actions.makeNormal, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.action_stop))
+                    }
+                    Hint(stringResource(R.string.hint_normal))
                 }
-                Hint(stringResource(R.string.hint_normal))
             }
         } else {
             WakeCard(state.settings.wake) { wake ->
@@ -255,11 +254,23 @@ private fun ModeSelector(settings: Settings, onSelect: (MuteMode) -> Unit) {
     }
 }
 
-/** Eine Uhrzeit, ein Knopf. Darunter vier feste Dauern. */
+/** Hörbar und ohne "Nicht stören"? "now" sorgt für die Aktualisierung. */
+@Composable
+private fun isPhoneNormal(now: Long): Boolean {
+    val context = LocalContext.current
+    val filter = context.getSystemService(NotificationManager::class.java).currentInterruptionFilter
+    return now > 0L &&
+        context.getSystemService(AudioManager::class.java).ringerMode == AudioManager.RINGER_MODE_NORMAL &&
+        (filter == NotificationManager.INTERRUPTION_FILTER_ALL || filter == NotificationManager.INTERRUPTION_FILTER_UNKNOWN)
+}
+
+/** Befristet stummschalten: wie, wie lange, starten. Vorher passiert nichts. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TimerCard(state: UiState, actions: MainActions) {
     var showPicker by rememberSaveable { mutableStateOf(false) }
+    // 0 = bis zur Uhrzeit, sonst Dauer in Minuten.
+    var duration by rememberSaveable { mutableIntStateOf(0) }
     val context = LocalContext.current
     val format = DateFormat.getTimeFormat(context)
     val minute = state.settings.untilMinute
@@ -268,40 +279,60 @@ private fun TimerCard(state: UiState, actions: MainActions) {
         ZonedDateTime.ofInstant(Instant.ofEpochMilli(state.now), ZoneId.systemDefault()),
         time,
     ).toInstant().toEpochMilli()
-    val label = format.format(Date(target))
+    val end = if (duration == 0) target else state.now + duration * 60_000L
     fun setMinute(value: Int) = actions.updateSettings { it.copy(untilMinute = Math.floorMod(value, 24 * 60)) }
 
-    AppCard {
-        Column(
-            Modifier.padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Hint(stringResource(R.string.hint_until))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedButton(onClick = { setMinute(minute - 15) }) { Text("−15") }
-                TextButton(onClick = { showPicker = true }, modifier = Modifier.weight(1f)) {
-                    Text(label, style = MaterialTheme.typography.displayMedium, maxLines = 1)
-                }
-                OutlinedButton(onClick = { setMinute(minute + 15) }) { Text("+15") }
-            }
-            Button(
-                onClick = { actions.startUntil(target) },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-            ) {
-                Text(stringResource(R.string.status_until, label), style = MaterialTheme.typography.titleLarge)
-            }
-            NextAlarmButton(state, actions.startUntil)
-            Text(stringResource(R.string.or_for), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    AppCard(highlight = true) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(stringResource(R.string.timer_title), style = MaterialTheme.typography.titleLarge)
+            Hint(stringResource(R.string.timer_sub))
+
+            Text(stringResource(R.string.step_how), style = MaterialTheme.typography.titleMedium)
+            ModeSelector(state.settings) { mode -> actions.updateSettings { it.copy(mode = mode) } }
+
+            Text(stringResource(R.string.step_duration), style = MaterialTheme.typography.titleMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(30, 60, 120, 240).forEach { minutes ->
-                    PillButton(
-                        label = TimerLogic.durationLabel(minutes),
-                        hint = null,
-                        onClick = { actions.startFor(minutes) },
+                    FilterChip(
+                        selected = duration == minutes,
+                        onClick = { duration = minutes },
+                        label = {
+                            Text(TimerLogic.durationLabel(minutes), Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                        },
                         modifier = Modifier.weight(1f),
                     )
                 }
+            }
+            FilterChip(
+                selected = duration == 0,
+                onClick = { duration = 0 },
+                label = { Text(stringResource(R.string.until_time)) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            if (duration == 0) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedButton(onClick = { setMinute(minute - 15) }) { Text("−15") }
+                    TextButton(onClick = { showPicker = true }, modifier = Modifier.weight(1f)) {
+                        Text(format.format(Date(target)), style = MaterialTheme.typography.displayMedium, maxLines = 1)
+                    }
+                    OutlinedButton(onClick = { setMinute(minute + 15) }) { Text("+15") }
+                }
+                WakeTimeSuggestion(state) { setMinute(it) }
+            }
+
+            Text(stringResource(R.string.step_start), style = MaterialTheme.typography.titleMedium)
+            Button(
+                onClick = { if (duration == 0) actions.startUntil(target) else actions.startFor(duration) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
+            ) {
+                val mode = stringResource(
+                    if (state.settings.mode == MuteMode.VIBRATE) R.string.mode_vibrate else R.string.mode_dnd,
+                )
+                Text(
+                    stringResource(R.string.start_button, mode, format.format(Date(end))),
+                    style = MaterialTheme.typography.titleLarge,
+                    textAlign = TextAlign.Center,
+                )
             }
         }
     }
@@ -324,18 +355,14 @@ private fun TimerCard(state: UiState, actions: MainActions) {
     }
 }
 
-/** Nutzt den nächsten Wecker, sofern er innerhalb von 24 Stunden liegt. */
+/** Übernimmt die Zeit des nächsten Weckers als Ende. Startet noch nichts. */
 @Composable
-private fun NextAlarmButton(state: UiState, onPick: (Long) -> Unit) {
-    val now = state.now
+private fun WakeTimeSuggestion(state: UiState, onPick: (Int) -> Unit) {
     val context = LocalContext.current
     val alarm = context.nextWakeAlarmMillis(state.settings.wake) ?: return
-    if (alarm - now !in 60_000L..86_400_000L) return
-    OutlinedButton(
-        onClick = { onPick(alarm) },
-        modifier = Modifier.fillMaxWidth(),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-    ) {
+    if (alarm - state.now !in 60_000L..86_400_000L) return
+    val local = Instant.ofEpochMilli(alarm).atZone(ZoneId.systemDefault()).toLocalTime()
+    TextButton(onClick = { onPick(local.hour * 60 + local.minute) }) {
         Text(stringResource(R.string.until_alarm, DateFormat.getTimeFormat(context).format(Date(alarm))))
     }
 }
