@@ -1,5 +1,7 @@
 package de.gutenacht.ui.main
 
+import android.app.NotificationManager
+import android.media.AudioManager
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -75,6 +77,7 @@ fun MainScreen(state: UiState, actions: MainActions) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         TopBar(actions)
+        CurrentSound(state.now)
         if (!state.settings.introSeen) {
             IntroCard { actions.updateSettings { it.copy(introSeen = true) } }
         }
@@ -82,6 +85,7 @@ fun MainScreen(state: UiState, actions: MainActions) {
             // Während ein Timer läuft, zählen nur Restzeit, Verlängern und Beenden.
             ActiveTimer(state, actions)
         } else {
+            Text(stringResource(R.string.next_timer_mode), style = MaterialTheme.typography.titleSmall)
             ModeSelector(state.settings.mode) { mode -> actions.updateSettings { it.copy(mode = mode) } }
             Hint(
                 stringResource(
@@ -115,6 +119,29 @@ private fun IntroCard(onClose: () -> Unit) {
             TextButton(onClick = onClose) { Text(stringResource(R.string.intro_ok)) }
         }
     }
+}
+
+/** Tatsächlicher Zustand des Handys. "now" sorgt für die Aktualisierung im Sekundentakt. */
+@Composable
+private fun CurrentSound(now: Long) {
+    val context = LocalContext.current
+    val audio = context.getSystemService(AudioManager::class.java)
+    val filter = context.getSystemService(NotificationManager::class.java).currentInterruptionFilter
+    val label = when {
+        now <= 0L -> return
+        filter != NotificationManager.INTERRUPTION_FILTER_ALL &&
+            filter != NotificationManager.INTERRUPTION_FILTER_UNKNOWN -> R.string.now_dnd
+        audio.ringerMode == AudioManager.RINGER_MODE_SILENT -> R.string.now_silent
+        audio.ringerMode == AudioManager.RINGER_MODE_VIBRATE -> R.string.now_vibrate
+        else -> R.string.now_normal
+    }
+    Text(
+        stringResource(label),
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.primary,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 @Composable

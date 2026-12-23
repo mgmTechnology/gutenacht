@@ -90,4 +90,9 @@
     <string name="normal_done">Sound is back on</string>
     <string name="dnd_external_title">Do not disturb is still on</string>
     <string name="dnd_external_text">It was turned on outside the app and can only be ended there: swipe down from the top right and tap Do not disturb.</string>
+    <string name="now_normal">Phone now: sound on</string>
+    <string name="now_vibrate">Phone now: vibrate only</string>
+    <string name="now_silent">Phone now: silent</string>
+    <string name="now_dnd">Phone now: do not disturb</string>
+    <string name="next_timer_mode">For the next timer:</string>
 </resources>

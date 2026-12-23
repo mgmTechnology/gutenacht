@@ -90,4 +90,9 @@
     <string name="normal_done">Alles ist wieder hörbar</string>
     <string name="dnd_external_title">„Nicht stören“ ist noch an</string>
     <string name="dnd_external_text">Es wurde außerhalb der App eingeschaltet und darf nur dort beendet werden: von oben rechts wischen und „Nicht stören“ antippen.</string>
+    <string name="now_normal">Handy gerade: Ton an</string>
+    <string name="now_vibrate">Handy gerade: nur Vibration</string>
+    <string name="now_silent">Handy gerade: lautlos</string>
+    <string name="now_dnd">Handy gerade: „Nicht stören“</string>
+    <string name="next_timer_mode">Beim nächsten Timer:</string>
 </resources>
