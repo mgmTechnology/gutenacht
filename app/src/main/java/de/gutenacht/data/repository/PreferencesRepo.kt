@@ -31,6 +31,8 @@ class PreferencesRepo(private val context: Context) {
         val previous = stringPreferencesKey("previous_audio")
         val applied = stringPreferencesKey("applied_audio")
         val planManaged = booleanPreferencesKey("timer_from_plan")
+        val planManaged = booleanPreferencesKey("timer_from_plan")
+        val planManaged = booleanPreferencesKey("timer_from_plan")
         val mode = stringPreferencesKey("selected_mode")
         val textLarge = booleanPreferencesKey("text_scale_large")
         val muteMedia = booleanPreferencesKey("mute_media")
@@ -71,6 +73,8 @@ class PreferencesRepo(private val context: Context) {
             it[Keys.previous] = state.previous.encode()
             it[Keys.applied] = state.applied.encode()
             it[Keys.planManaged] = state.planManaged
+            it[Keys.planManaged] = state.planManaged
+            it[Keys.planManaged] = state.planManaged
         }
     }
 
@@ -106,6 +110,8 @@ class PreferencesRepo(private val context: Context) {
         mode = modeOf(p[Keys.timerMode]),
         previous = decodeSnapshot(p[Keys.previous]),
         applied = decodeSnapshot(p[Keys.applied]),
+        planManaged = p[Keys.planManaged] ?: false,
+        planManaged = p[Keys.planManaged] ?: false,
         planManaged = p[Keys.planManaged] ?: false,
     )
 
