@@ -63,6 +63,7 @@ class TimerLogicTest {
     @Test fun planIgnoresNapAndLateAlarm() {
         val fixed = at(6, 30).plusDays(1)
         assertEquals(fixed, TimerLogic.planEnd(at(22, 30), LocalTime.of(6, 30), at(23, 0)))
+        assertEquals(fixed, TimerLogic.planEnd(at(22, 30), LocalTime.of(6, 30), at(0, 0).plusDays(1)))
         assertEquals(fixed, TimerLogic.planEnd(at(22, 30), LocalTime.of(6, 30), at(12, 0).plusDays(1)))
         assertEquals(fixed, TimerLogic.planEnd(at(22, 30), LocalTime.of(6, 30), null))
     }

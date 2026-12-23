@@ -47,6 +47,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import de.gutenacht.ui.theme.CardBlue
+import de.gutenacht.ui.theme.CardBorder
+import de.gutenacht.ui.theme.PillBorder
 import de.gutenacht.R
 import de.gutenacht.data.model.MuteMode
 import de.gutenacht.data.model.Settings
@@ -143,7 +155,7 @@ private fun StatusArea(state: UiState, actions: MainActions) {
     }
 }
 
-/** Alle drei Modi sichtbar: ein Tipp statt Durchschalten. */
+/** Alle drei Modi sichtbar. Symbol über dem Text, damit auch große Schrift passt. */
 @Composable
 private fun ModeSelector(selected: MuteMode, onSelect: (MuteMode) -> Unit) {
     val items = listOf(
@@ -151,14 +163,32 @@ private fun ModeSelector(selected: MuteMode, onSelect: (MuteMode) -> Unit) {
         Triple(MuteMode.VIBRATE, R.drawable.ic_vibrate, R.string.mode_vibrate),
         Triple(MuteMode.DND, R.drawable.ic_dnd, R.string.mode_dnd),
     )
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        items.forEachIndexed { index, (mode, icon, label) ->
-            SegmentedButton(
-                selected = mode == selected,
-                onClick = { onSelect(mode) },
-                shape = SegmentedButtonDefaults.itemShape(index, items.size),
-                icon = { Icon(painterResource(icon), contentDescription = null, Modifier.size(18.dp)) },
-            ) { Text(stringResource(label), maxLines = 1) }
+    val shape = RoundedCornerShape(20.dp)
+    Row(
+        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        items.forEach { (mode, icon, label) ->
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .clip(shape)
+                    .background(if (mode == selected) MaterialTheme.colorScheme.secondaryContainer else CardBlue)
+                    .border(1.dp, if (mode == selected) Cyan else CardBorder, shape)
+                    .selectable(selected = mode == selected, role = Role.RadioButton) { onSelect(mode) }
+                    .padding(horizontal = 4.dp, vertical = 10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+            ) {
+                Icon(painterResource(icon), contentDescription = null, Modifier.size(24.dp))
+                Text(
+                    stringResource(label),
+                    style = MaterialTheme.typography.labelLarge,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                )
+            }
         }
     }
 }
@@ -260,7 +290,11 @@ private fun NextAlarmButton(now: Long, onPick: (Long) -> Unit) {
     val context = LocalContext.current
     val alarm = context.getSystemService(AlarmManager::class.java).nextAlarmClock?.triggerTime ?: return
     if (alarm - now !in 60_000L..86_400_000L) return
-    OutlinedButton(onClick = { onPick(alarm) }, modifier = Modifier.fillMaxWidth()) {
+    OutlinedButton(
+        onClick = { onPick(alarm) },
+        modifier = Modifier.fillMaxWidth(),
+        border = BorderStroke(1.dp, PillBorder),
+    ) {
         Text(stringResource(R.string.until_alarm, DateFormat.getTimeFormat(context).format(Date(alarm))))
     }
 }
@@ -306,6 +340,18 @@ private fun DurationSection(
         }
     }
 
+    if (!custom) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+            repeat(autoPages.size) { page ->
+                Box(
+                    Modifier.padding(3.dp)
+                        .size(width = if (page == pager.currentPage) 20.dp else 8.dp, height = 8.dp)
+                        .background(if (page == pager.currentPage) Cyan else Secondary, CircleShape),
+                )
+            }
+        }
+    }
+
     Row(verticalAlignment = Alignment.CenterVertically) {
         listOf(false to R.string.preset_auto, true to R.string.preset_custom).forEach { (value, label) ->
             Text(
@@ -318,17 +364,8 @@ private fun DurationSection(
                     .padding(end = 16.dp, top = 8.dp, bottom = 8.dp),
             )
         }
-        TextButton(onClick = onOneOff) { Text(stringResource(R.string.one_off)) }
         Spacer(Modifier.weight(1f))
-        if (!custom) {
-            repeat(autoPages.size) { page ->
-                Box(
-                    Modifier.padding(3.dp)
-                        .size(width = if (page == pager.currentPage) 20.dp else 8.dp, height = 8.dp)
-                        .background(if (page == pager.currentPage) Cyan else Secondary, CircleShape),
-                )
-            }
-        }
+        TextButton(onClick = onOneOff) { Text(stringResource(R.string.one_off)) }
     }
 }
 

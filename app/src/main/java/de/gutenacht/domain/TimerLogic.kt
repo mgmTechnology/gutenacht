@@ -55,13 +55,14 @@ object TimerLogic {
             .firstOrNull { it.isAfter(now) }
 
     /**
-     * Ende des Nachtplans. Ein Wecker ersetzt die feste Zeit, wenn er mindestens eine Stunde
-     * entfernt ist und höchstens drei Stunden nach der festen Zeit klingelt.
+     * Ende des Nachtplans. Ein Wecker ersetzt die feste Zeit nur, wenn er höchstens drei Stunden
+     * davor oder danach klingelt (und frühestens in einer Stunde). Andere Alarme zählen nicht.
      */
     fun planEnd(now: ZonedDateTime, end: LocalTime, alarm: ZonedDateTime?): ZonedDateTime {
         val fixed = nextOccurrence(now, end)
         val usable = alarm != null &&
             !alarm.isBefore(now.plusHours(1)) &&
+            !alarm.isBefore(fixed.minusHours(3)) &&
             !alarm.isAfter(fixed.plusHours(3))
         return if (usable) alarm else fixed
     }
