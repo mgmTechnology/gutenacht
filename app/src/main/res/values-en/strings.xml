@@ -4,19 +4,9 @@
     <string name="app_title">Gute Nacht</string>
     <string name="status_off">Silence timer is off</string>
     <string name="status_until">Muted until %1$s</string>
-    <string name="until_short">until %1$s</string>
     <string name="mode_silent">Silent</string>
     <string name="mode_vibrate">Vibrate</string>
     <string name="mode_dnd">Do not disturb</string>
-    <string name="mute_for">Mute for…</string>
-    <string name="mute_until">Mute until…</string>
-    <string name="tab_time">Time</string>
-    <string name="tab_duration">Duration</string>
-    <string name="other_time">Other time…</string>
-    <string name="preset_auto">Auto</string>
-    <string name="preset_custom">Custom</string>
-    <string name="one_off">Once…</string>
-    <string name="custom_hint">Long press to change a button.</string>
     <string name="custom_duration">Duration (max. 24 hours)</string>
     <string name="hours">Hours</string>
     <string name="minutes">Minutes</string>
@@ -44,7 +34,6 @@
     <string name="faq_how">How does it work?</string>
     <string name="faq_how_body">The app remembers the previous sound mode and schedules an exact alarm. If you change the mode yourself meanwhile, your change is kept.</string>
     <string name="faq_use">How to use the app?</string>
-    <string name="faq_use_body">Pick a mode, then tap a duration or a time. The timer starts immediately.</string>
     <string name="channel_events">Notices</string>
     <string name="ended_title">Sound is back on</string>
     <string name="error_plan_title">Night schedule did not start</string>
@@ -67,4 +56,7 @@
     <string name="wake_test">Test now</string>
     <string name="wake_volume_zero">Alarm volume is 0</string>
     <string name="wake_allow_fullscreen">Allow full screen while ringing</string>
+    <string name="or_for">or mute for</string>
+    <string name="setting_large_text">Large text</string>
+    <string name="faq_use_body">Choose a mode, set the time and tap “Muted until”. For short breaks tap a duration.</string>
 </resources>

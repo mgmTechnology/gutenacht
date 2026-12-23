@@ -83,10 +83,6 @@ class TimerLogicTest {
         assertEquals(28, next.dayOfMonth)
     }
 
-    @Test fun halfHourSlotsSkipTooClose() {
-        val slots = TimerLogic.halfHourSlots(at(10, 55), 3)
-        assertEquals(listOf(at(11, 30), at(12, 0), at(12, 30)), slots)
-    }
 
     @Test fun formats() {
         assertEquals("45 min", TimerLogic.durationLabel(45))

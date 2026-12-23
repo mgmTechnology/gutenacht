@@ -75,12 +75,6 @@ object TimerLogic {
     fun nextWake(now: ZonedDateTime, time: LocalTime, days: Set<DayOfWeek>): ZonedDateTime =
         nextPlanStart(now, time, days) ?: nextOccurrence(now, time)
 
-    /** Die nächsten halben Stunden, mindestens 10 Minuten in der Zukunft. */
-    fun halfHourSlots(now: ZonedDateTime, count: Int): List<ZonedDateTime> {
-        var slot = now.truncatedTo(ChronoUnit.HOURS)
-        while (slot.isBefore(now.plusMinutes(10))) slot = slot.plusMinutes(30)
-        return List(count) { slot.plusMinutes(30L * it) }
-    }
 
     fun durationLabel(minutes: Int): String = when {
         minutes < 60 -> "$minutes min"

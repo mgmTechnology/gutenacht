@@ -4,19 +4,9 @@
     <string name="app_title">Gute Nacht</string>
     <string name="status_off">Stumm-Timer ist aus</string>
     <string name="status_until">Stumm bis %1$s</string>
-    <string name="until_short">bis %1$s</string>
     <string name="mode_silent">Lautlos</string>
     <string name="mode_vibrate">Vibration</string>
     <string name="mode_dnd">Nicht stören</string>
-    <string name="mute_for">Stumm für …</string>
-    <string name="mute_until">Stumm bis …</string>
-    <string name="tab_time">Uhrzeit</string>
-    <string name="tab_duration">Dauer</string>
-    <string name="other_time">Andere Uhrzeit …</string>
-    <string name="preset_auto">Auto</string>
-    <string name="preset_custom">Eigene</string>
-    <string name="one_off">Einmalig …</string>
-    <string name="custom_hint">Lange drücken, um eine Taste zu ändern.</string>
     <string name="custom_duration">Dauer (max. 24 Stunden)</string>
     <string name="hours">Stunden</string>
     <string name="minutes">Minuten</string>
@@ -44,7 +34,6 @@
     <string name="faq_how">Wie funktioniert es?</string>
     <string name="faq_how_body">Die App merkt sich den bisherigen Ton-Modus und plant einen exakten Alarm. Änderst du den Modus währenddessen selbst, bleibt deine Änderung erhalten.</string>
     <string name="faq_use">Wie nutzt man die App?</string>
-    <string name="faq_use_body">Modus wählen, dann Dauer oder Uhrzeit antippen. Der Timer startet sofort.</string>
     <string name="channel_events">Hinweise</string>
     <string name="ended_title">Ton ist wieder an</string>
     <string name="error_plan_title">Nachtplan nicht gestartet</string>
@@ -67,4 +56,7 @@
     <string name="wake_test">Jetzt testen</string>
     <string name="wake_volume_zero">Weckerlautstärke steht auf 0</string>
     <string name="wake_allow_fullscreen">Vollbild beim Klingeln erlauben</string>
+    <string name="or_for">oder stumm für</string>
+    <string name="setting_large_text">Große Schrift</string>
+    <string name="faq_use_body">Modus wählen, Uhrzeit einstellen und „Stumm bis“ antippen. Für kurze Pausen eine der Dauern antippen.</string>
 </resources>

@@ -26,6 +26,7 @@ import de.gutenacht.data.model.Settings
 import de.gutenacht.domain.TimerLogic
 import de.gutenacht.ui.components.AppCard
 import de.gutenacht.ui.components.DurationDialog
+import de.gutenacht.ui.components.FaqAccordion
 import de.gutenacht.ui.components.SectionTitle
 import de.gutenacht.ui.theme.Secondary
 
@@ -46,6 +47,12 @@ fun SettingsScreen(
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onBack) { Text(stringResource(R.string.back)) }
             Text(stringResource(R.string.settings), style = MaterialTheme.typography.headlineSmall)
+        }
+        AppCard {
+            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.setting_large_text), Modifier.weight(1f))
+                Switch(settings.textLarge, { checked -> onChange { it.copy(textLarge = checked) } })
+            }
         }
         NightPlanCard(settings.plan) { plan -> onChange { it.copy(plan = plan) } }
         AppCard {
@@ -100,6 +107,9 @@ fun SettingsScreen(
                 TextButton(onClick = onOpenAppSettings) { Text(stringResource(R.string.open_app_settings)) }
             }
         }
+        FaqAccordion(R.drawable.ic_info, stringResource(R.string.faq_what), stringResource(R.string.faq_what_body))
+        FaqAccordion(R.drawable.ic_settings, stringResource(R.string.faq_how), stringResource(R.string.faq_how_body))
+        FaqAccordion(R.drawable.ic_info, stringResource(R.string.faq_use), stringResource(R.string.faq_use_body))
     }
 
     if (editWidget >= 0) {

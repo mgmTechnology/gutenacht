@@ -39,8 +39,8 @@ data class Settings(
     val mode: MuteMode = MuteMode.SILENT,
     val textLarge: Boolean = false,
     val muteMedia: Boolean = false,
-    val useCustom: Boolean = false,
-    val customPresets: List<Int> = listOf(5, 10, 20, 25, 50, 75, 90, 150, 480),
+    /** Zuletzt gewählte Uhrzeit für "Stumm bis", Minuten ab Mitternacht. */
+    val untilMinute: Int = 6 * 60 + 30,
     val widgetPresets: List<Int> = listOf(30, 60, 120),
     val tileMinutes: Int = 30,
     val notifyOnEnd: Boolean = false,

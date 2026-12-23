@@ -34,8 +34,6 @@ class PreferencesRepo(private val context: Context) {
         val mode = stringPreferencesKey("selected_mode")
         val textLarge = booleanPreferencesKey("text_scale_large")
         val muteMedia = booleanPreferencesKey("mute_media")
-        val useCustom = booleanPreferencesKey("use_custom_presets")
-        val custom = stringPreferencesKey("custom_presets")
         val widget = stringPreferencesKey("widget_presets")
         val tile = intPreferencesKey("tile_minutes")
         val notifyOnEnd = booleanPreferencesKey("notify_on_end")
@@ -46,6 +44,7 @@ class PreferencesRepo(private val context: Context) {
         val planMode = stringPreferencesKey("plan_mode")
         val planAlarm = booleanPreferencesKey("plan_end_at_alarm")
         val extend = intPreferencesKey("extend_minutes")
+        val until = intPreferencesKey("until_minute")
         val wakeEnabled = booleanPreferencesKey("wake_enabled")
         val wakeMinute = intPreferencesKey("wake_minute")
         val wakeDays = stringPreferencesKey("wake_days")
@@ -80,8 +79,6 @@ class PreferencesRepo(private val context: Context) {
             prefs[Keys.mode] = s.mode.name
             prefs[Keys.textLarge] = s.textLarge
             prefs[Keys.muteMedia] = s.muteMedia
-            prefs[Keys.useCustom] = s.useCustom
-            prefs[Keys.custom] = s.customPresets.joinToString(",")
             prefs[Keys.widget] = s.widgetPresets.joinToString(",")
             prefs[Keys.tile] = s.tileMinutes
             prefs[Keys.notifyOnEnd] = s.notifyOnEnd
@@ -92,6 +89,7 @@ class PreferencesRepo(private val context: Context) {
             prefs[Keys.planMode] = s.plan.mode.name
             prefs[Keys.planAlarm] = s.plan.endAtAlarm
             prefs[Keys.extend] = s.extendMinutes
+            prefs[Keys.until] = s.untilMinute
             prefs[Keys.wakeEnabled] = s.wake.enabled
             prefs[Keys.wakeMinute] = s.wake.minute
             prefs[Keys.wakeDays] = s.wake.days.joinToString(",")
@@ -115,12 +113,11 @@ class PreferencesRepo(private val context: Context) {
             mode = modeOf(p[Keys.mode]),
             textLarge = p[Keys.textLarge] ?: d.textLarge,
             muteMedia = p[Keys.muteMedia] ?: d.muteMedia,
-            useCustom = p[Keys.useCustom] ?: d.useCustom,
-            customPresets = intList(p[Keys.custom], d.customPresets),
             widgetPresets = intList(p[Keys.widget], d.widgetPresets),
             tileMinutes = p[Keys.tile] ?: d.tileMinutes,
             notifyOnEnd = p[Keys.notifyOnEnd] ?: d.notifyOnEnd,
             extendMinutes = p[Keys.extend] ?: d.extendMinutes,
+            untilMinute = p[Keys.until] ?: d.untilMinute,
             wake = WakeSettings(
                 enabled = p[Keys.wakeEnabled] ?: d.wake.enabled,
                 minute = p[Keys.wakeMinute] ?: d.wake.minute,
