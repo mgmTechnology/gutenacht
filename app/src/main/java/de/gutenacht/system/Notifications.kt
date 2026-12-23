@@ -26,15 +26,19 @@ object Notifications {
     fun timer(context: Context, state: TimerState?, extendMinutes: Int = 15): Notification {
         val builder = base(context).setOngoing(true).setContentTitle(context.getString(R.string.notif_title))
         if (state != null) {
-            val until = DateFormat.getTimeFormat(context).format(Date(state.endTimeMillis))
-            builder
-                .setContentText(context.getString(R.string.status_until, until))
-                .setWhen(state.endTimeMillis)
-                .setUsesChronometer(true)
-                .setChronometerCountDown(true)
-                .setOnlyAlertOnce(true)
-                .addAction(0, context.getString(R.string.action_extend, extendMinutes), action(context, TimerService.ACTION_EXTEND, 1))
-                .addAction(0, context.getString(R.string.action_stop), action(context, TimerService.ACTION_STOP, 2))
+            builder.setOnlyAlertOnce(true)
+            if (state.isOpenEnded) {
+                builder.setContentText(context.getString(R.string.status_open))
+            } else {
+                val until = DateFormat.getTimeFormat(context).format(Date(state.endTimeMillis))
+                builder
+                    .setContentText(context.getString(R.string.status_until, until))
+                    .setWhen(state.endTimeMillis)
+                    .setUsesChronometer(true)
+                    .setChronometerCountDown(true)
+                    .addAction(0, context.getString(R.string.action_extend, extendMinutes), action(context, TimerService.ACTION_EXTEND, 1))
+            }
+            builder.addAction(0, context.getString(R.string.action_stop), action(context, TimerService.ACTION_STOP, 2))
         }
         return builder.build()
     }

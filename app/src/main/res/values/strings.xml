@@ -94,11 +94,16 @@
     <string name="tab_quiet">Stummschalten</string>
     <string name="tab_wake_on">Wecker (%1$s)</string>
     <string name="tab_wake_off">Wecker (aus)</string>
-    <string name="timer_title">Befristet stummschalten</string>
-    <string name="timer_sub">Endet automatisch, danach ist der Ton wieder an.</string>
+    <string name="timer_title">Stummschalten</string>
     <string name="step_how">1. Wie still?</string>
     <string name="step_duration">2. Wie lange?</string>
     <string name="step_start">3. Starten</string>
     <string name="until_time">Bis zu einer Uhrzeit</string>
     <string name="start_button">%1$s bis %2$s starten</string>
+    <string name="status_open">Stumm, bis du es beendest</string>
+    <string name="timed">Befristet</string>
+    <string name="timed_sub">Endet automatisch, danach ist der Ton wieder an.</string>
+    <string name="unlimited">Unbefristet</string>
+    <string name="unlimited_sub">Bleibt still, bis du es selbst beendest.</string>
+    <string name="start_button_open">%1$s starten (unbefristet)</string>
 </resources>

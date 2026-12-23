@@ -101,7 +101,7 @@ class TimerController(
 
     suspend fun extend(minutes: Int) = mutex.withLock {
         val state = repo.currentTimer()
-        if (state.isActive) {
+        if (state.isActive && !state.isOpenEnded) {
             val end = state.endTimeMillis + minutes * 60_000L
             repo.saveTimer(state.copy(endTimeMillis = end, planManaged = false))
             scheduler.schedule(end)

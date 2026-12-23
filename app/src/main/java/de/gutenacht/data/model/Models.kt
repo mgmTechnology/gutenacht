@@ -14,7 +14,14 @@ data class TimerState(
     val applied: AudioSnapshot = AudioSnapshot(0, 0, 0),
     /** Endzeit stammt vom Nachtplan und darf von ihm angepasst werden. */
     val planManaged: Boolean = false,
-)
+) {
+    /** Unbefristet: läuft, bis der Nutzer (oder der eigene Wecker) beendet. */
+    val isOpenEnded: Boolean get() = endTimeMillis == END_OPEN
+
+    companion object {
+        const val END_OPEN = Long.MAX_VALUE
+    }
+}
 
 /** Automatischer Nachtplan. Zeiten in Minuten ab Mitternacht, Tage 1 = Montag (Tag des Beginns). */
 data class NightPlan(

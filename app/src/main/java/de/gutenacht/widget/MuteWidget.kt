@@ -57,7 +57,7 @@ class MuteWidget : GlanceAppWidget() {
             ) {
                 Text(
                     text = if (state.isActive) {
-                        context.getString(
+                        if (state.isOpenEnded) context.getString(R.string.status_open) else context.getString(
                             R.string.status_until,
                             DateFormat.getTimeFormat(context).format(Date(state.endTimeMillis)),
                         )

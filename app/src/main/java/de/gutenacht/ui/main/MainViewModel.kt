@@ -42,6 +42,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun startFor(minutes: Int) = startUntil(System.currentTimeMillis() + minutes * 60_000L)
 
+    fun startOpenEnded() = startUntil(TimerState.END_OPEN)
+
     fun startUntil(endMillis: Long) = viewModelScope.launch {
         if (container.timer.start(endMillis)) {
             TimerService.start(getApplication(), TimerService.ACTION_SHOW)

@@ -94,11 +94,16 @@
     <string name="tab_quiet">Mute</string>
     <string name="tab_wake_on">Alarm (%1$s)</string>
     <string name="tab_wake_off">Alarm (off)</string>
-    <string name="timer_title">Mute for a while</string>
-    <string name="timer_sub">Ends by itself, then sound returns.</string>
+    <string name="timer_title">Mute</string>
     <string name="step_how">1. How quiet?</string>
     <string name="step_duration">2. How long?</string>
     <string name="step_start">3. Start</string>
     <string name="until_time">Until a time</string>
     <string name="start_button">Start %1$s until %2$s</string>
+    <string name="status_open">Muted until you end it</string>
+    <string name="timed">For a limited time</string>
+    <string name="timed_sub">Ends by itself, then sound returns.</string>
+    <string name="unlimited">No end time</string>
+    <string name="unlimited_sub">Stays quiet until you end it.</string>
+    <string name="start_button_open">Start %1$s (no end)</string>
 </resources>

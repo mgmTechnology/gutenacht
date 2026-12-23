@@ -66,6 +66,7 @@ import java.util.Date
 data class MainActions(
     val startFor: (Int) -> Unit,
     val startUntil: (Long) -> Unit,
+    val startOpenEnded: () -> Unit,
     val makeNormal: () -> Unit,
     val extend: () -> Unit,
     val updateSettings: ((Settings) -> Settings) -> Unit,
@@ -199,16 +200,27 @@ private fun ActiveTimer(state: UiState, actions: MainActions) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(stringResource(R.string.status_until, until), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
-            Text(
-                TimerLogic.countdown(state.timer.endTimeMillis - state.now),
-                style = MaterialTheme.typography.displayMedium,
-            )
+            if (state.timer.isOpenEnded) {
+                Text(
+                    stringResource(R.string.status_open),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    textAlign = TextAlign.Center,
+                )
+            } else {
+                Text(stringResource(R.string.status_until, until), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+                Text(
+                    TimerLogic.countdown(state.timer.endTimeMillis - state.now),
+                    style = MaterialTheme.typography.displayMedium,
+                )
+            }
             Button(onClick = actions.makeNormal, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                 Text(stringResource(R.string.action_stop), style = MaterialTheme.typography.titleLarge)
             }
-            OutlinedButton(onClick = actions.extend, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.action_extend, state.settings.extendMinutes))
+            if (!state.timer.isOpenEnded) {
+                OutlinedButton(onClick = actions.extend, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.action_extend, state.settings.extendMinutes))
+                }
             }
         }
     }
@@ -264,11 +276,28 @@ private fun isPhoneNormal(now: Long): Boolean {
         (filter == NotificationManager.INTERRUPTION_FILTER_ALL || filter == NotificationManager.INTERRUPTION_FILTER_UNKNOWN)
 }
 
-/** Befristet stummschalten: wie, wie lange, starten. Vorher passiert nichts. */
+/** Eine von zwei gleichrangigen Möglichkeiten. */
+@Composable
+private fun ChoiceRow(selected: Boolean, title: Int, sub: Int, onSelect: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().selectable(selected = selected, role = Role.RadioButton, onClick = onSelect),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
+            Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
+            Hint(stringResource(sub))
+        }
+    }
+}
+
+/** Stummschalten: wie, wie lange, starten. Vorher passiert nichts. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TimerCard(state: UiState, actions: MainActions) {
     var showPicker by rememberSaveable { mutableStateOf(false) }
+    var unlimited by rememberSaveable { mutableStateOf(false) }
     // 0 = bis zur Uhrzeit, sonst Dauer in Minuten.
     var duration by rememberSaveable { mutableIntStateOf(0) }
     val context = LocalContext.current
@@ -285,51 +314,64 @@ private fun TimerCard(state: UiState, actions: MainActions) {
     AppCard(highlight = true) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(R.string.timer_title), style = MaterialTheme.typography.titleLarge)
-            Hint(stringResource(R.string.timer_sub))
 
             Text(stringResource(R.string.step_how), style = MaterialTheme.typography.titleMedium)
             ModeSelector(state.settings) { mode -> actions.updateSettings { it.copy(mode = mode) } }
 
             Text(stringResource(R.string.step_duration), style = MaterialTheme.typography.titleMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf(30, 60, 120, 240).forEach { minutes ->
-                    FilterChip(
-                        selected = duration == minutes,
-                        onClick = { duration = minutes },
-                        label = {
-                            Text(TimerLogic.durationLabel(minutes), Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
-                        },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
-            FilterChip(
-                selected = duration == 0,
-                onClick = { duration = 0 },
-                label = { Text(stringResource(R.string.until_time)) },
-                modifier = Modifier.fillMaxWidth(),
-            )
-            if (duration == 0) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedButton(onClick = { setMinute(minute - 15) }) { Text("−15") }
-                    TextButton(onClick = { showPicker = true }, modifier = Modifier.weight(1f)) {
-                        Text(format.format(Date(target)), style = MaterialTheme.typography.displayMedium, maxLines = 1)
+            ChoiceRow(!unlimited, R.string.timed, R.string.timed_sub) { unlimited = false }
+            ChoiceRow(unlimited, R.string.unlimited, R.string.unlimited_sub) { unlimited = true }
+            if (!unlimited) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(30, 60, 120, 240).forEach { minutes ->
+                        FilterChip(
+                            selected = duration == minutes,
+                            onClick = { duration = minutes },
+                            label = {
+                                Text(TimerLogic.durationLabel(minutes), Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                            },
+                            modifier = Modifier.weight(1f),
+                        )
                     }
-                    OutlinedButton(onClick = { setMinute(minute + 15) }) { Text("+15") }
                 }
-                WakeTimeSuggestion(state) { setMinute(it) }
+                FilterChip(
+                    selected = duration == 0,
+                    onClick = { duration = 0 },
+                    label = { Text(stringResource(R.string.until_time)) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (duration == 0) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        OutlinedButton(onClick = { setMinute(minute - 15) }) { Text("−15") }
+                        TextButton(onClick = { showPicker = true }, modifier = Modifier.weight(1f)) {
+                            Text(format.format(Date(target)), style = MaterialTheme.typography.displayMedium, maxLines = 1)
+                        }
+                        OutlinedButton(onClick = { setMinute(minute + 15) }) { Text("+15") }
+                    }
+                    WakeTimeSuggestion(state) { setMinute(it) }
+                }
             }
 
             Text(stringResource(R.string.step_start), style = MaterialTheme.typography.titleMedium)
             Button(
-                onClick = { if (duration == 0) actions.startUntil(target) else actions.startFor(duration) },
+                onClick = {
+                    when {
+                        unlimited -> actions.startOpenEnded()
+                        duration == 0 -> actions.startUntil(target)
+                        else -> actions.startFor(duration)
+                    }
+                },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
             ) {
                 val mode = stringResource(
                     if (state.settings.mode == MuteMode.VIBRATE) R.string.mode_vibrate else R.string.mode_dnd,
                 )
                 Text(
-                    stringResource(R.string.start_button, mode, format.format(Date(end))),
+                    if (unlimited) {
+                        stringResource(R.string.start_button_open, mode)
+                    } else {
+                        stringResource(R.string.start_button, mode, format.format(Date(end)))
+                    },
                     style = MaterialTheme.typography.titleLarge,
                     textAlign = TextAlign.Center,
                 )

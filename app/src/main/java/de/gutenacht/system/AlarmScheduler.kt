@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import de.gutenacht.data.model.TimerState
 
 class AlarmScheduler(private val context: Context) {
     private val alarms = context.getSystemService(AlarmManager::class.java)
@@ -13,6 +14,8 @@ class AlarmScheduler(private val context: Context) {
         Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()
 
     fun schedule(atMillis: Long) {
+        // Unbefristet: kein Alarm, ein alter wird verworfen.
+        if (atMillis == TimerState.END_OPEN) return cancel()
         if (canScheduleExact()) {
             alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, intent())
         } else {

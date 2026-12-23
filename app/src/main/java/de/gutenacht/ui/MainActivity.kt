@@ -91,6 +91,7 @@ class MainActivity : ComponentActivity() {
                                 MainActions(
                                     startFor = { askForNotifications(); viewModel.startFor(it) },
                                     startUntil = { askForNotifications(); viewModel.startUntil(it) },
+                                    startOpenEnded = { askForNotifications(); viewModel.startOpenEnded() },
                                     makeNormal = viewModel::makeNormal,
                                     extend = viewModel::extend,
                                     updateSettings = viewModel::updateSettings,
