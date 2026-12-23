@@ -38,7 +38,7 @@
     <string name="ended_title">Sound is back on</string>
     <string name="error_plan_title">Night schedule did not start</string>
     <string name="setting_notify_end">Notify me when the sound is back on</string>
-    <string name="plan_title">Night schedule</string>
+    <string name="plan_title">Every night automatically</string>
     <string name="plan_from">From %1$s</string>
     <string name="plan_to">To %1$s</string>
     <string name="plan_days">Starts on these days</string>
@@ -63,7 +63,7 @@
     <string name="state_on">On</string>
     <string name="state_off">Off</string>
     <string name="intro_title">How Gute Nacht works</string>
-    <string name="intro_body">Mute: choose how quiet and how long, then start. Sound returns by itself.\n\nAlarm: separate tab.\n\nThe gear opens night schedule and settings.</string>
+    <string name="intro_body">Mute: choose how quiet and how long, then start. Sound returns by itself.\n\nAlarm: separate tab.\n\nBelow it you can set up muting every night.</string>
     <string name="intro_ok">Got it</string>
     <string name="hint_wake">The alarm rings at the set time, whether the phone is muted or not.</string>
     <string name="hint_priority_chats">For Do not disturb. To mark a chat: long-press its notification and choose “Priority”.</string>
@@ -73,10 +73,9 @@
     <string name="hint_tile">Tile in Quick Settings (swipe down, add tile). One tap starts this duration.</string>
     <string name="hint_widget">Three buttons for the home screen widget. Tap to change.</string>
     <string name="hint_large_text">Enlarges all text in this app by 20 %.</string>
-    <string name="hint_plan">Mutes and unmutes the phone automatically on the chosen days.</string>
+    <string name="hint_plan">Mutes on the chosen days and restores in the morning. Open-ended muting is left untouched.</string>
     <string name="hint_end_at_alarm">If an alarm is close to the end time, sound returns at the alarm instead.</string>
     <string name="group_timer">Mute timer</string>
-    <string name="group_night">Every night automatically</string>
     <string name="group_quick">Quick access</string>
     <string name="group_look">Appearance</string>
     <string name="group_help">Help</string>

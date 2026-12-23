@@ -86,8 +86,6 @@ fun SettingsScreen(
                 }
             }
         }
-        Text(stringResource(R.string.group_night), style = MaterialTheme.typography.titleMedium)
-        NightPlanCard(settings.plan) { plan -> onChange { it.copy(plan = plan) } }
         Text(stringResource(R.string.group_quick), style = MaterialTheme.typography.titleMedium)
         AppCard {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

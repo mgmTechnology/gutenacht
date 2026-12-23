@@ -38,7 +38,7 @@
     <string name="ended_title">Ton ist wieder an</string>
     <string name="error_plan_title">Nachtplan nicht gestartet</string>
     <string name="setting_notify_end">Melden, wenn der Ton wieder an ist</string>
-    <string name="plan_title">Nachtplan</string>
+    <string name="plan_title">Jede Nacht automatisch</string>
     <string name="plan_from">Ab %1$s</string>
     <string name="plan_to">Bis %1$s</string>
     <string name="plan_days">Beginn an diesen Tagen</string>
@@ -63,7 +63,7 @@
     <string name="state_on">An</string>
     <string name="state_off">Aus</string>
     <string name="intro_title">So funktioniert Gute Nacht</string>
-    <string name="intro_body">Stummschalten: wählen, wie still und wie lange, dann starten. Der Ton kommt von selbst zurück.\n\nWecker: eigener Reiter.\n\nDas Zahnrad öffnet Nachtplan und Einstellungen.</string>
+    <string name="intro_body">Stummschalten: wählen, wie still und wie lange, dann starten. Der Ton kommt von selbst zurück.\n\nWecker: eigener Reiter.\n\nDarunter richtest du „Jede Nacht automatisch“ ein.</string>
     <string name="intro_ok">Verstanden</string>
     <string name="hint_wake">Der Wecker klingelt zur eingestellten Zeit. Er ist unabhängig davon, ob das Handy stumm ist.</string>
     <string name="hint_priority_chats">Gilt für „Nicht stören“. Chat so markieren: Benachrichtigung lange drücken und „Priorität“ wählen.</string>
@@ -73,10 +73,9 @@
     <string name="hint_tile">Schalter in den Schnelleinstellungen (von oben wischen, Kachel hinzufügen). Ein Tipp startet diese Dauer.</string>
     <string name="hint_widget">Drei Tasten für das Widget auf dem Startbildschirm. Zum Ändern antippen.</string>
     <string name="hint_large_text">Vergrößert alle Texte in dieser App um 20 %.</string>
-    <string name="hint_plan">Schaltet das Handy an den gewählten Tagen automatisch stumm und wieder laut.</string>
+    <string name="hint_plan">Schaltet an den gewählten Tagen selbst still und morgens zurück. Ein unbefristetes Stummschalten bleibt unberührt.</string>
     <string name="hint_end_at_alarm">Liegt ein Wecker nahe der Endzeit, kommt der Ton erst bzw. schon dann zurück.</string>
     <string name="group_timer">Stumm-Timer</string>
-    <string name="group_night">Automatisch jede Nacht</string>
     <string name="group_quick">Schnellzugriff</string>
     <string name="group_look">Darstellung</string>
     <string name="group_help">Hilfe</string>

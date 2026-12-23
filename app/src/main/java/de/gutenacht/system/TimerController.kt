@@ -67,6 +67,8 @@ class TimerController(
         if (!plan.enabled) return true
         val end = plannedEnd(plan)
         val running = repo.currentTimer()
+        // Unbefristet ist eine bewusste Entscheidung und bleibt samt Modus unangetastet.
+        if (running.isActive && running.isOpenEnded) return true
         val keepRunning = running.isActive && running.endTimeMillis > end
         val target = if (keepRunning) running.endTimeMillis else end
         val started = start(target, plan.mode, fromPlan = !keepRunning)

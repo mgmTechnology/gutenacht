@@ -57,6 +57,7 @@ import de.gutenacht.domain.TimerLogic
 import de.gutenacht.system.nextWakeAlarmMillis
 import de.gutenacht.ui.components.AppCard
 import de.gutenacht.ui.components.Hint
+import de.gutenacht.ui.settings.NightPlanCard
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
@@ -99,6 +100,10 @@ fun MainScreen(state: UiState, actions: MainActions) {
                     }
                     Hint(stringResource(R.string.hint_normal))
                 }
+            }
+            NightPlanCard(state.settings.plan) { plan ->
+                if (plan.enabled) actions.requestNotifications()
+                actions.updateSettings { it.copy(plan = plan) }
             }
         } else {
             WakeCard(state.settings.wake) { wake ->
