@@ -55,6 +55,7 @@ class TimerService : Service() {
                 // ACTION_SHOW, ACTION_RESTORE und Neustart durch das System (intent == null)
                 else -> {
                     container.plan.apply(container.repo.currentSettings().plan)
+                    container.wake.apply(container.repo.currentSettings().wake)
                     val state = container.repo.currentTimer()
                     if (state.isActive && state.endTimeMillis <= System.currentTimeMillis()) {
                         timer.expire()

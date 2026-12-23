@@ -71,6 +71,10 @@ object TimerLogic {
     fun planRecheck(now: ZonedDateTime, end: ZonedDateTime): ZonedDateTime? =
         nextOccurrence(now, LocalTime.of(0, 5)).takeIf { it.isBefore(end) }
 
+    /** Nächstes Klingeln; ohne Wochentage einmalig zur nächsten passenden Uhrzeit. */
+    fun nextWake(now: ZonedDateTime, time: LocalTime, days: Set<DayOfWeek>): ZonedDateTime =
+        nextPlanStart(now, time, days) ?: nextOccurrence(now, time)
+
     /** Die nächsten halben Stunden, mindestens 10 Minuten in der Zukunft. */
     fun halfHourSlots(now: ZonedDateTime, count: Int): List<ZonedDateTime> {
         var slot = now.truncatedTo(ChronoUnit.HOURS)

@@ -10,6 +10,7 @@ import de.gutenacht.system.AlarmScheduler
 import de.gutenacht.system.Notifications
 import de.gutenacht.system.PlanScheduler
 import de.gutenacht.system.TimerController
+import de.gutenacht.system.WakeScheduler
 
 /** Manueller DI-Container. */
 class AppContainer(context: Context) {
@@ -18,6 +19,7 @@ class AppContainer(context: Context) {
     val scheduler = AlarmScheduler(context)
     val timer = TimerController(context, repo, audio, scheduler)
     val plan = PlanScheduler(context)
+    val wake = WakeScheduler(context)
 }
 
 class GuteNachtApp : Application() {
@@ -25,6 +27,17 @@ class GuteNachtApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // Ton und Vibration übernimmt der RingService selbst.
+        getSystemService(NotificationManager::class.java).createNotificationChannel(
+            NotificationChannel(
+                Notifications.CHANNEL_ALARM,
+                getString(R.string.wake_title),
+                NotificationManager.IMPORTANCE_HIGH,
+            ).apply {
+                setSound(null, null)
+                enableVibration(false)
+            },
+        )
         getSystemService(NotificationManager::class.java).createNotificationChannel(
             NotificationChannel(
                 Notifications.CHANNEL_EVENTS,

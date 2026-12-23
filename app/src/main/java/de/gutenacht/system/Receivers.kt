@@ -52,6 +52,19 @@ class PlanReceiver : BroadcastReceiver() {
     }
 }
 
+/** Weckzeit erreicht. */
+class WakeReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (!RingService.ring(context, snoozed = intent.getBooleanExtra(EXTRA_SNOOZED, false))) {
+            Notifications.showMissedAlarm(context)
+        }
+    }
+
+    companion object {
+        const val EXTRA_SNOOZED = "snoozed"
+    }
+}
+
 /** Nach Neustart, App-Update oder Zeitumstellung werden die Alarme neu aufgebaut. */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {

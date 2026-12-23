@@ -89,6 +89,7 @@ data class MainActions(
     val extend: () -> Unit,
     val updateSettings: ((Settings) -> Settings) -> Unit,
     val openSettings: () -> Unit,
+    val requestNotifications: () -> Unit,
 )
 
 @Composable
@@ -101,6 +102,10 @@ fun MainScreen(state: UiState, actions: MainActions) {
         StatusArea(state, actions)
         ModeSelector(state.settings.mode) { mode -> actions.updateSettings { it.copy(mode = mode) } }
         TimerCard(state, actions)
+        WakeCard(state.settings.wake) { wake ->
+            if (wake.enabled) actions.requestNotifications()
+            actions.updateSettings { it.copy(wake = wake) }
+        }
         FaqAccordion(R.drawable.ic_info, stringResource(R.string.faq_what), stringResource(R.string.faq_what_body))
         FaqAccordion(R.drawable.ic_settings, stringResource(R.string.faq_how), stringResource(R.string.faq_how_body))
         FaqAccordion(R.drawable.ic_info, stringResource(R.string.faq_use), stringResource(R.string.faq_use_body))
@@ -225,7 +230,7 @@ private fun TimerCard(state: UiState, actions: MainActions) {
                 }
             }
 
-            NextAlarmButton(state.now, actions.startUntil)
+            NextAlarmButton(state, actions.startUntil)
             if (untilMode) {
                 UntilGrid(state.now, actions.startUntil)
                 TextButton(onClick = { showPicker = true }) { Text(stringResource(R.string.other_time)) }
@@ -286,9 +291,10 @@ private fun TimerCard(state: UiState, actions: MainActions) {
 
 /** Nutzt den nächsten Wecker des Systems, sofern er innerhalb von 24 Stunden liegt. */
 @Composable
-private fun NextAlarmButton(now: Long, onPick: (Long) -> Unit) {
+private fun NextAlarmButton(state: UiState, onPick: (Long) -> Unit) {
+    val now = state.now
     val context = LocalContext.current
-    val alarm = context.nextWakeAlarmMillis() ?: return
+    val alarm = context.nextWakeAlarmMillis(state.settings.wake) ?: return
     if (alarm - now !in 60_000L..86_400_000L) return
     OutlinedButton(
         onClick = { onPick(alarm) },

@@ -59,4 +59,12 @@
     <string name="shortcut_480">Mute 8 h</string>
     <string name="setting_extend">Extension step</string>
     <string name="plan_end_at_alarm">End with the alarm</string>
+    <string name="wake_title">Alarm</string>
+    <string name="wake_snooze">Snooze</string>
+    <string name="wake_off">Off</string>
+    <string name="wake_missed">Alarm missed</string>
+    <string name="wake_once">Once, as no day is selected</string>
+    <string name="wake_test">Test now</string>
+    <string name="wake_volume_zero">Alarm volume is 0</string>
+    <string name="wake_allow_fullscreen">Allow full screen while ringing</string>
 </resources>

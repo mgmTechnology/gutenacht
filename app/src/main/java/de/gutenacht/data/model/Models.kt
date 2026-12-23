@@ -26,6 +26,15 @@ data class NightPlan(
     val endAtAlarm: Boolean = false,
 )
 
+/** Eigener Wecker. Ohne Wochentage klingelt er einmalig. */
+data class WakeSettings(
+    val enabled: Boolean = false,
+    val minute: Int = 6 * 60 + 30,
+    val days: Set<Int> = (1..5).toSet(),
+    val snoozeMinutes: Int = 10,
+    val vibrate: Boolean = true,
+)
+
 data class Settings(
     val mode: MuteMode = MuteMode.SILENT,
     val textLarge: Boolean = false,
@@ -37,4 +46,5 @@ data class Settings(
     val notifyOnEnd: Boolean = false,
     val extendMinutes: Int = 15,
     val plan: NightPlan = NightPlan(),
+    val wake: WakeSettings = WakeSettings(),
 )

@@ -85,6 +85,7 @@ class MainActivity : ComponentActivity() {
                                     extend = viewModel::extend,
                                     updateSettings = viewModel::updateSettings,
                                     openSettings = { showSettings = true },
+                                    requestNotifications = ::askForNotifications,
                                 ),
                             )
                         }

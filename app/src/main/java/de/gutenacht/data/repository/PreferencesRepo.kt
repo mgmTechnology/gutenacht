@@ -13,6 +13,7 @@ import de.gutenacht.data.model.MuteMode
 import de.gutenacht.data.model.NightPlan
 import de.gutenacht.data.model.Settings
 import de.gutenacht.data.model.TimerState
+import de.gutenacht.data.model.WakeSettings
 import de.gutenacht.domain.AudioSnapshot
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -45,6 +46,11 @@ class PreferencesRepo(private val context: Context) {
         val planMode = stringPreferencesKey("plan_mode")
         val planAlarm = booleanPreferencesKey("plan_end_at_alarm")
         val extend = intPreferencesKey("extend_minutes")
+        val wakeEnabled = booleanPreferencesKey("wake_enabled")
+        val wakeMinute = intPreferencesKey("wake_minute")
+        val wakeDays = stringPreferencesKey("wake_days")
+        val wakeSnooze = intPreferencesKey("wake_snooze")
+        val wakeVibrate = booleanPreferencesKey("wake_vibrate")
     }
 
     val timerState: Flow<TimerState> =
@@ -86,6 +92,11 @@ class PreferencesRepo(private val context: Context) {
             prefs[Keys.planMode] = s.plan.mode.name
             prefs[Keys.planAlarm] = s.plan.endAtAlarm
             prefs[Keys.extend] = s.extendMinutes
+            prefs[Keys.wakeEnabled] = s.wake.enabled
+            prefs[Keys.wakeMinute] = s.wake.minute
+            prefs[Keys.wakeDays] = s.wake.days.joinToString(",")
+            prefs[Keys.wakeSnooze] = s.wake.snoozeMinutes
+            prefs[Keys.wakeVibrate] = s.wake.vibrate
         }
     }
 
@@ -110,6 +121,13 @@ class PreferencesRepo(private val context: Context) {
             tileMinutes = p[Keys.tile] ?: d.tileMinutes,
             notifyOnEnd = p[Keys.notifyOnEnd] ?: d.notifyOnEnd,
             extendMinutes = p[Keys.extend] ?: d.extendMinutes,
+            wake = WakeSettings(
+                enabled = p[Keys.wakeEnabled] ?: d.wake.enabled,
+                minute = p[Keys.wakeMinute] ?: d.wake.minute,
+                days = p[Keys.wakeDays]?.split(",")?.mapNotNull(String::toIntOrNull)?.toSet() ?: d.wake.days,
+                snoozeMinutes = p[Keys.wakeSnooze] ?: d.wake.snoozeMinutes,
+                vibrate = p[Keys.wakeVibrate] ?: d.wake.vibrate,
+            ),
             plan = NightPlan(
                 enabled = p[Keys.planEnabled] ?: d.plan.enabled,
                 startMinute = p[Keys.planStart] ?: d.plan.startMinute,

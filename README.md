@@ -52,6 +52,15 @@ Liegt der Beginn in einer Zeit, in der das Gerät aus war, wird er nicht nachgeh
 `watch.cmd` starten und offen lassen: baut bei jedem neuen Commit im Ordner. Achtung: Dabei läuft
 der jeweils eingecheckte Build-Code ohne Rückfrage auf dem Rechner. Ende mit Strg+C.
 
+## Eigener Wecker
+Eine Weckzeit mit Wochentagen (ohne Tage: einmalig), Schlummern, Vibration, ansteigende Lautstärke,
+Abbruch nach 10 Minuten. Beim Klingeln wird ein laufender Stumm-Timer beendet.
+
+**Vor produktiver Nutzung am Gerät prüfen.** Grenzen:
+- Nach einem Neustart klingelt er erst wieder, wenn das Gerät einmal entsperrt wurde (kein Direct Boot).
+- Ein während des Schlummerns neu gestartetes Gerät verliert die Schlummerzeit.
+- HyperOS: "Autostart", "Auf dem Sperrbildschirm anzeigen" und "Pop-ups im Hintergrund" erlauben.
+
 ## Bekannte Grenzen
 - HyperOS: Der Kalender belegt bis Mitternacht den "nächsten Wecker" (00:00). Vorher sind
   "Bis zum Wecker" deshalb ohne Wirkung. Der Nachtplan prüft um 00:05 erneut und passt sein Ende

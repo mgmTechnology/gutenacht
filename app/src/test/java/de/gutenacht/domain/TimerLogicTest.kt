@@ -74,6 +74,15 @@ class TimerLogicTest {
         assertNull(TimerLogic.planRecheck(at(0, 30), at(6, 30)))
     }
 
+    @Test fun wakeWithoutDaysRingsNextMatchingTime() {
+        assertEquals(at(6, 30).plusDays(1), TimerLogic.nextWake(at(22, 0), LocalTime.of(6, 30), emptySet()))
+    }
+
+    @Test fun wakeSkipsUnselectedDays() {
+        val next = TimerLogic.nextWake(at(22, 0), LocalTime.of(6, 30), setOf(DayOfWeek.MONDAY))
+        assertEquals(28, next.dayOfMonth)
+    }
+
     @Test fun halfHourSlotsSkipTooClose() {
         val slots = TimerLogic.halfHourSlots(at(10, 55), 3)
         assertEquals(listOf(at(11, 30), at(12, 0), at(12, 30)), slots)

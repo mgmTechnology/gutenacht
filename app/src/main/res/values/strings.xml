@@ -59,4 +59,12 @@
     <string name="shortcut_480">8 h stumm</string>
     <string name="setting_extend">Schritt beim Verlängern</string>
     <string name="plan_end_at_alarm">Mit dem Wecker enden</string>
+    <string name="wake_title">Wecker</string>
+    <string name="wake_snooze">Schlummern</string>
+    <string name="wake_off">Aus</string>
+    <string name="wake_missed">Wecker verpasst</string>
+    <string name="wake_once">Einmalig, da kein Tag gewählt ist</string>
+    <string name="wake_test">Jetzt testen</string>
+    <string name="wake_volume_zero">Weckerlautstärke steht auf 0</string>
+    <string name="wake_allow_fullscreen">Vollbild beim Klingeln erlauben</string>
 </resources>
