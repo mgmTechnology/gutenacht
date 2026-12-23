@@ -1,5 +1,9 @@
 package de.gutenacht.ui.main
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.RadioButton
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.layout.fillMaxWidth
 import android.app.NotificationManager
 import android.content.Intent
 import android.media.AudioManager
@@ -100,14 +104,29 @@ fun WakeCard(wake: WakeSettings, onChange: (WakeSettings) -> Unit) {
                     )
                 }
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.mode_vibrate), Modifier.weight(1f))
-                AppSwitch(wake.vibrate, { onChange(wake.copy(vibrate = it)) })
+            Text(stringResource(R.string.wake_how), style = MaterialTheme.typography.titleSmall)
+            listOf(
+                Triple(true, true, R.string.wake_sound_vibrate),
+                Triple(true, false, R.string.wake_sound_only),
+                Triple(false, true, R.string.wake_vibrate_only),
+            ).forEach { (sound, vibrate, label) ->
+                val selected = wake.sound == sound && (!sound || wake.vibrate == vibrate)
+                Row(
+                    modifier = Modifier.fillMaxWidth().selectable(selected = selected, role = Role.RadioButton) {
+                        onChange(wake.copy(sound = sound, vibrate = vibrate))
+                    }.padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    RadioButton(selected = selected, onClick = null)
+                    Text(stringResource(label))
+                }
             }
+            if (!wake.sound) Hint(stringResource(R.string.wake_vibrate_warning))
             TextButton({ RingService.ring(context, test = true) }) { Text(stringResource(R.string.wake_test)) }
 
             // Zwei Dinge, die den Wecker unbemerkt unbrauchbar machen.
-            if (context.getSystemService(AudioManager::class.java).getStreamVolume(AudioManager.STREAM_ALARM) == 0) {
+            if (context.getSystemService(AudioManager::class.java).getStreamVolume(AudioManager.STREAM_ALARM) == 0 && wake.sound) {
                 Text(stringResource(R.string.wake_volume_zero), color = MaterialTheme.colorScheme.error)
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&

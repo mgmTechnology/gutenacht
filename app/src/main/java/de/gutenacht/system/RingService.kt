@@ -71,9 +71,11 @@ class RingService : Service() {
         session = scope.launch {
             val wake = container.repo.currentSettings().wake
             if (!test) {
-                // Der Wecker beendet die Stille, damit er zu hören ist.
-                container.timer.stop()
-                TimerService.start(this@RingService, TimerService.ACTION_SHOW)
+                // Nur ein Wecker mit Ton beendet die Stille; reine Vibration braucht das nicht.
+                if (wake.sound) {
+                    container.timer.stop()
+                    TimerService.start(this@RingService, TimerService.ACTION_SHOW)
+                }
                 if (!snoozed) {
                     if (wake.days.isEmpty()) {
                         container.repo.updateSettings { it.copy(wake = it.wake.copy(enabled = false)) }
@@ -82,8 +84,8 @@ class RingService : Service() {
                     }
                 }
             }
-            startSound()
-            if (wake.vibrate) startVibration()
+            if (wake.sound) startSound() else stopSound()
+            if (wake.vibrate || !wake.sound) startVibration()
             // Lautstärke über 30 Sekunden anheben.
             for (step in 1..10) {
                 player?.setVolume(step / 10f, step / 10f)
@@ -122,9 +124,11 @@ class RingService : Service() {
     }
 
     private fun startVibration() {
+        // Als Wecker kennzeichnen, sonst kann das System die Vibration unterdrücken.
+        val alarm = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build()
         @Suppress("DEPRECATION")
         getSystemService(Vibrator::class.java)
-            .vibrate(VibrationEffect.createWaveform(longArrayOf(0, 800, 700), 0))
+            .vibrate(VibrationEffect.createWaveform(longArrayOf(0, 800, 700), 0), alarm)
     }
 
     private fun stopSound() {

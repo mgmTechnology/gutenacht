@@ -54,6 +54,7 @@ class PreferencesRepo(private val context: Context) {
         val wakeDays = stringPreferencesKey("wake_days")
         val wakeSnooze = intPreferencesKey("wake_snooze")
         val wakeVibrate = booleanPreferencesKey("wake_vibrate")
+        val wakeSound = booleanPreferencesKey("wake_sound")
     }
 
     val timerState: Flow<TimerState> =
@@ -102,6 +103,7 @@ class PreferencesRepo(private val context: Context) {
             prefs[Keys.wakeDays] = s.wake.days.joinToString(",")
             prefs[Keys.wakeSnooze] = s.wake.snoozeMinutes
             prefs[Keys.wakeVibrate] = s.wake.vibrate
+            prefs[Keys.wakeSound] = s.wake.sound
         }
     }
 
@@ -134,6 +136,7 @@ class PreferencesRepo(private val context: Context) {
                 days = p[Keys.wakeDays]?.split(",")?.mapNotNull(String::toIntOrNull)?.toSet() ?: d.wake.days,
                 snoozeMinutes = p[Keys.wakeSnooze] ?: d.wake.snoozeMinutes,
                 vibrate = p[Keys.wakeVibrate] ?: d.wake.vibrate,
+                sound = p[Keys.wakeSound] ?: d.wake.sound,
             ),
             plan = NightPlan(
                 enabled = p[Keys.planEnabled] ?: d.plan.enabled,

@@ -65,7 +65,7 @@
     <string name="intro_title">How Gute Nacht works</string>
     <string name="intro_body">Mute: choose how quiet and how long, then start. Sound returns by itself.\n\nAlarm: separate tab.\n\nBelow it you can set up muting every night.</string>
     <string name="intro_ok">Got it</string>
-    <string name="hint_wake">The alarm rings at the set time, whether the phone is muted or not.</string>
+    <string name="hint_wake">The alarm goes off at the set time, even if the phone is muted.</string>
     <string name="hint_priority_chats">For Do not disturb. To mark a chat: long-press its notification and choose “Priority”.</string>
     <string name="hint_media">Mutes music and videos too. The previous volume is restored afterwards.</string>
     <string name="hint_notify_end">Shows a notification once the timer has restored the sound.</string>
@@ -105,4 +105,9 @@
     <string name="unlimited">No end time</string>
     <string name="unlimited_sub">Stays quiet until you end it.</string>
     <string name="start_button_open">Start %1$s (no end)</string>
+    <string name="wake_how">How should it wake you?</string>
+    <string name="wake_sound_vibrate">Sound and vibration</string>
+    <string name="wake_sound_only">Sound only</string>
+    <string name="wake_vibrate_only">Vibration only</string>
+    <string name="wake_vibrate_warning">Without sound you may sleep through. Test it before relying on it.</string>
 </resources>

@@ -40,6 +40,8 @@ data class WakeSettings(
     val days: Set<Int> = (1..5).toSet(),
     val snoozeMinutes: Int = 10,
     val vibrate: Boolean = true,
+    /** false = Wecker nur mit Vibration. */
+    val sound: Boolean = true,
 )
 
 enum class AppTheme(val label: String) {
