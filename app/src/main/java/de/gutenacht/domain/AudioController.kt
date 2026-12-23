@@ -22,11 +22,12 @@ class AudioController(context: Context) {
         when (mode) {
             MuteMode.SILENT -> audio.ringerMode = AudioManager.RINGER_MODE_SILENT
             MuteMode.VIBRATE -> audio.ringerMode = AudioManager.RINGER_MODE_VIBRATE
+            // "Nur Wecker": keine Anrufe, Hinweise oder Systemtöne, keine Vibration.
             // Nur einschalten, wenn DND aus ist. Sonst bliebe ab Android 15 eine
             // app-eigene Regel aktiv, nachdem das DND des Nutzers endet.
             MuteMode.DND ->
                 if (notifications.currentInterruptionFilter == NotificationManager.INTERRUPTION_FILTER_ALL) {
-                    notifications.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
+                    notifications.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALARMS)
                 }
         }
         if (muteMedia) audio.setStreamVolume(AudioManager.STREAM_MUSIC, 0, 0)

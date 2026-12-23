@@ -59,4 +59,5 @@
     <string name="or_for">oder stumm für</string>
     <string name="setting_large_text">Große Schrift</string>
     <string name="faq_use_body">Modus wählen, Uhrzeit einstellen und „Stumm bis“ antippen. Für kurze Pausen eine der Dauern antippen.</string>
+    <string name="mode_dnd_hint">Lautlos und Vibration ändern nur den Klingelmodus. „Nicht stören“ lässt nur Wecker durch, auch keine Anrufe.</string>
 </resources>

@@ -84,6 +84,7 @@ fun MainScreen(state: UiState, actions: MainActions) {
             ActiveTimer(state, actions)
         } else {
             ModeSelector(state.settings.mode) { mode -> actions.updateSettings { it.copy(mode = mode) } }
+            Text(stringResource(R.string.mode_dnd_hint), style = MaterialTheme.typography.bodySmall, color = Secondary)
             TimerCard(state, actions)
         }
         WakeCard(state.settings.wake) { wake ->
