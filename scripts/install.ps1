@@ -1,9 +1,10 @@
 <#
 .SYNOPSIS
-  Installiert die Debug-APK per USB auf dem Redmi Note 17 und startet die App.
+  Installiert die Debug-APK per USB auf dem angeschlossenen Handy und startet die App.
+  Ohne -Model muss genau ein freigegebenes Geraet verbunden sein.
   Ausgabe zusaetzlich in logs\install.log.
 #>
-param([string]$Model = '26012RN62Y')
+param([string]$Model = '')
 
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $PSScriptRoot
@@ -32,11 +33,14 @@ if (-not (Test-Path $adb)) { Write-Log "FEHLER: adb nicht gefunden unter $adb"; 
 
 $devices = @(& $adb devices -l 2>&1 | ForEach-Object { "$_" })
 $devices | ForEach-Object { Write-Log $_ }
-$match = $devices | Where-Object { $_ -match "\sdevice\s.*model:$Model(\s|$)" } | Select-Object -First 1
-if (-not $match) {
-    Write-Log "FEHLER: Kein freigegebenes Geraet mit Modell $Model. USB-Debugging pruefen und am Handy zulassen."
+$found = @($devices | Where-Object { $_ -match '\sdevice\s.*model:' })
+if ($Model) { $found = @($found | Where-Object { $_ -match "model:$Model(\s|$)" }) }
+if ($found.Count -ne 1) {
+    Write-Log "FEHLER: $($found.Count) passende Geraete. Genau ein Handy anschliessen und USB-Debugging zulassen."
+    Write-Log 'ERGEBNIS=FEHLER'
     exit 1
 }
+$match = $found[0]
 $serial = ($match -split '\s+')[0]
 
 $result = @(& $adb -s $serial install -r $apk 2>&1 | ForEach-Object { "$_" })
