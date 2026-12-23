@@ -1,5 +1,6 @@
 package de.gutenacht.domain
 
+import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
@@ -44,6 +45,14 @@ object TimerLogic {
         val today = now.toLocalDate().atTime(time).atZone(now.zone)
         return if (today.isAfter(now)) today else now.toLocalDate().plusDays(1).atTime(time).atZone(now.zone)
     }
+
+    /** Nächster Beginn des Nachtplans an einem der gewählten Wochentage; null ohne Tage. */
+    fun nextPlanStart(now: ZonedDateTime, start: LocalTime, days: Set<DayOfWeek>): ZonedDateTime? =
+        (0L..7L).asSequence()
+            .map { now.toLocalDate().plusDays(it) }
+            .filter { it.dayOfWeek in days }
+            .map { it.atTime(start).atZone(now.zone) }
+            .firstOrNull { it.isAfter(now) }
 
     /** Die nächsten halben Stunden, mindestens 10 Minuten in der Zukunft. */
     fun halfHourSlots(now: ZonedDateTime, count: Int): List<ZonedDateTime> {

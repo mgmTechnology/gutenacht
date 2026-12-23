@@ -1,5 +1,6 @@
 package de.gutenacht.ui.main
 
+import android.app.AlarmManager
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -193,6 +194,7 @@ private fun TimerCard(state: UiState, actions: MainActions) {
                 }
             }
 
+            NextAlarmButton(state.now, actions.startUntil)
             if (untilMode) {
                 UntilGrid(state.now, actions.startUntil)
                 TextButton(onClick = { showPicker = true }) { Text(stringResource(R.string.other_time)) }
@@ -248,6 +250,17 @@ private fun TimerCard(state: UiState, actions: MainActions) {
                 TextButton(onClick = { showPicker = false }) { Text(stringResource(R.string.cancel)) }
             },
         )
+    }
+}
+
+/** Nutzt den nächsten Wecker des Systems, sofern er innerhalb von 24 Stunden liegt. */
+@Composable
+private fun NextAlarmButton(now: Long, onPick: (Long) -> Unit) {
+    val context = LocalContext.current
+    val alarm = context.getSystemService(AlarmManager::class.java).nextAlarmClock?.triggerTime ?: return
+    if (alarm - now !in 60_000L..86_400_000L) return
+    OutlinedButton(onClick = { onPick(alarm) }, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.until_alarm, DateFormat.getTimeFormat(context).format(Date(alarm))))
     }
 }
 

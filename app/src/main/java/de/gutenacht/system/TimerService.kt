@@ -43,8 +43,14 @@ class TimerService : Service() {
                     timer.extend(EXTEND_MINUTES)
                     true
                 }
+                ACTION_PLAN_START -> {
+                    if (!timer.startPlanned()) Notifications.showPlanFailed(this@TimerService)
+                    container.plan.apply(container.repo.currentSettings().plan)
+                    true
+                }
                 // ACTION_SHOW, ACTION_RESTORE und Neustart durch das System (intent == null)
                 else -> {
+                    container.plan.apply(container.repo.currentSettings().plan)
                     val state = container.repo.currentTimer()
                     if (state.isActive && state.endTimeMillis <= System.currentTimeMillis()) {
                         timer.expire()
@@ -78,6 +84,7 @@ class TimerService : Service() {
         const val ACTION_STOP = "stop"
         const val ACTION_EXTEND = "extend"
         const val ACTION_RESTORE = "restore"
+        const val ACTION_PLAN_START = "plan_start"
         const val EXTEND_MINUTES = 15
 
         fun intent(context: Context, action: String): Intent =

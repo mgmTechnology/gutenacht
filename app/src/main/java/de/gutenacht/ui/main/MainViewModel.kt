@@ -59,6 +59,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Beim Öffnen der App: überfälligen oder verwaisten Timer nachziehen. */
     fun reconcile() = viewModelScope.launch {
+        container.plan.apply(container.repo.currentSettings().plan)
         if (container.repo.currentTimer().isActive) {
             TimerService.start(getApplication(), TimerService.ACTION_SHOW)
         }
@@ -66,5 +67,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun updateSettings(change: (Settings) -> Settings) = viewModelScope.launch {
         container.repo.updateSettings(change)
+        container.plan.apply(container.repo.currentSettings().plan)
     }
 }

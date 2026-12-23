@@ -45,4 +45,16 @@
     <string name="faq_how_body">Die App merkt sich den bisherigen Ton-Modus und plant einen exakten Alarm. Änderst du den Modus währenddessen selbst, bleibt deine Änderung erhalten.</string>
     <string name="faq_use">Wie nutzt man die App?</string>
     <string name="faq_use_body">Modus wählen, dann Dauer oder Uhrzeit antippen. Der Timer startet sofort.</string>
+    <string name="channel_events">Hinweise</string>
+    <string name="ended_title">Ton ist wieder an</string>
+    <string name="error_plan_title">Nachtplan nicht gestartet</string>
+    <string name="setting_notify_end">Melden, wenn der Ton wieder an ist</string>
+    <string name="plan_title">Nachtplan</string>
+    <string name="plan_from">Ab %1$s</string>
+    <string name="plan_to">Bis %1$s</string>
+    <string name="plan_days">Beginn an diesen Tagen</string>
+    <string name="until_alarm">Bis zum Wecker (%1$s)</string>
+    <string name="shortcut_30">30 min stumm</string>
+    <string name="shortcut_60">1 h stumm</string>
+    <string name="shortcut_480">8 h stumm</string>
 </resources>

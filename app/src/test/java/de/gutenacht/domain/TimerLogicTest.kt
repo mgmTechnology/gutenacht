@@ -1,5 +1,6 @@
 package de.gutenacht.domain
 
+import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -38,6 +39,20 @@ class TimerLogicTest {
 
     @Test fun currentMinuteMeansTomorrow() {
         assertEquals(24, TimerLogic.nextOccurrence(at(15, 0), LocalTime.of(15, 0)).dayOfMonth)
+    }
+
+    @Test fun planStartsTodayIfStillAhead() {
+        val next = TimerLogic.nextPlanStart(at(15, 0), LocalTime.of(22, 30), setOf(DayOfWeek.WEDNESDAY))
+        assertEquals(at(22, 30), next)
+    }
+
+    @Test fun planWaitsOneWeekIfTodayIsOver() {
+        val next = TimerLogic.nextPlanStart(at(23, 0), LocalTime.of(22, 30), setOf(DayOfWeek.WEDNESDAY))
+        assertEquals(30, next?.dayOfMonth)
+    }
+
+    @Test fun planWithoutDaysNeverStarts() {
+        assertNull(TimerLogic.nextPlanStart(at(15, 0), LocalTime.of(22, 30), emptySet()))
     }
 
     @Test fun halfHourSlotsSkipTooClose() {

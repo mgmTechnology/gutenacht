@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import de.gutenacht.data.model.MuteMode
+import de.gutenacht.data.model.NightPlan
 import de.gutenacht.data.model.Settings
 import de.gutenacht.data.model.TimerState
 import de.gutenacht.domain.AudioSnapshot
@@ -35,6 +36,12 @@ class PreferencesRepo(private val context: Context) {
         val custom = stringPreferencesKey("custom_presets")
         val widget = stringPreferencesKey("widget_presets")
         val tile = intPreferencesKey("tile_minutes")
+        val notifyOnEnd = booleanPreferencesKey("notify_on_end")
+        val planEnabled = booleanPreferencesKey("plan_enabled")
+        val planStart = intPreferencesKey("plan_start")
+        val planEnd = intPreferencesKey("plan_end")
+        val planDays = stringPreferencesKey("plan_days")
+        val planMode = stringPreferencesKey("plan_mode")
     }
 
     val timerState: Flow<TimerState> =
@@ -67,6 +74,12 @@ class PreferencesRepo(private val context: Context) {
             prefs[Keys.custom] = s.customPresets.joinToString(",")
             prefs[Keys.widget] = s.widgetPresets.joinToString(",")
             prefs[Keys.tile] = s.tileMinutes
+            prefs[Keys.notifyOnEnd] = s.notifyOnEnd
+            prefs[Keys.planEnabled] = s.plan.enabled
+            prefs[Keys.planStart] = s.plan.startMinute
+            prefs[Keys.planEnd] = s.plan.endMinute
+            prefs[Keys.planDays] = s.plan.days.joinToString(",")
+            prefs[Keys.planMode] = s.plan.mode.name
         }
     }
 
@@ -88,6 +101,14 @@ class PreferencesRepo(private val context: Context) {
             customPresets = intList(p[Keys.custom], d.customPresets),
             widgetPresets = intList(p[Keys.widget], d.widgetPresets),
             tileMinutes = p[Keys.tile] ?: d.tileMinutes,
+            notifyOnEnd = p[Keys.notifyOnEnd] ?: d.notifyOnEnd,
+            plan = NightPlan(
+                enabled = p[Keys.planEnabled] ?: d.plan.enabled,
+                startMinute = p[Keys.planStart] ?: d.plan.startMinute,
+                endMinute = p[Keys.planEnd] ?: d.plan.endMinute,
+                days = p[Keys.planDays]?.split(",")?.mapNotNull(String::toIntOrNull)?.toSet() ?: d.plan.days,
+                mode = p[Keys.planMode]?.let(::modeOf) ?: d.plan.mode,
+            ),
         )
     }
 

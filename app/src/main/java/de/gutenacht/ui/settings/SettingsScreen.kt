@@ -47,6 +47,13 @@ fun SettingsScreen(
             TextButton(onClick = onBack) { Text(stringResource(R.string.back)) }
             Text(stringResource(R.string.settings), style = MaterialTheme.typography.headlineSmall)
         }
+        NightPlanCard(settings.plan) { plan -> onChange { it.copy(plan = plan) } }
+        AppCard {
+            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.setting_notify_end), Modifier.weight(1f))
+                Switch(settings.notifyOnEnd, { checked -> onChange { it.copy(notifyOnEnd = checked) } })
+            }
+        }
         AppCard {
             Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.setting_media), Modifier.weight(1f))

@@ -8,6 +8,7 @@ import de.gutenacht.data.repository.PreferencesRepo
 import de.gutenacht.domain.AudioController
 import de.gutenacht.system.AlarmScheduler
 import de.gutenacht.system.Notifications
+import de.gutenacht.system.PlanScheduler
 import de.gutenacht.system.TimerController
 
 /** Manueller DI-Container. */
@@ -16,6 +17,7 @@ class AppContainer(context: Context) {
     val audio = AudioController(context)
     val scheduler = AlarmScheduler(context)
     val timer = TimerController(context, repo, audio, scheduler)
+    val plan = PlanScheduler(context)
 }
 
 class GuteNachtApp : Application() {
@@ -23,6 +25,13 @@ class GuteNachtApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        getSystemService(NotificationManager::class.java).createNotificationChannel(
+            NotificationChannel(
+                Notifications.CHANNEL_EVENTS,
+                getString(R.string.channel_events),
+                NotificationManager.IMPORTANCE_DEFAULT,
+            ),
+        )
         getSystemService(NotificationManager::class.java).createNotificationChannel(
             NotificationChannel(
                 Notifications.CHANNEL,

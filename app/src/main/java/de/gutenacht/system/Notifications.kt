@@ -14,8 +14,10 @@ import java.util.Date
 
 object Notifications {
     const val CHANNEL = "timer"
+    const val CHANNEL_EVENTS = "events"
     const val ID_TIMER = 1
     private const val ID_ERROR = 2
+    private const val ID_ENDED = 3
 
     /** Countdown zählt das System selbst, keine sekündlichen Updates nötig. */
     fun timer(context: Context, state: TimerState?): Notification {
@@ -46,7 +48,24 @@ object Notifications {
             .build(),
     )
 
-    private fun base(context: Context) = NotificationCompat.Builder(context, CHANNEL)
+    fun showEnded(context: Context) = manager(context).notify(
+        ID_ENDED,
+        base(context, CHANNEL_EVENTS)
+            .setContentTitle(context.getString(R.string.ended_title))
+            .setAutoCancel(true)
+            .build(),
+    )
+
+    fun showPlanFailed(context: Context) = manager(context).notify(
+        ID_ERROR,
+        base(context, CHANNEL_EVENTS)
+            .setContentTitle(context.getString(R.string.error_plan_title))
+            .setContentText(context.getString(R.string.access_title))
+            .setAutoCancel(true)
+            .build(),
+    )
+
+    private fun base(context: Context, channel: String = CHANNEL) = NotificationCompat.Builder(context, channel)
         .setSmallIcon(R.drawable.ic_bell_off)
         .setContentIntent(
             PendingIntent.getActivity(

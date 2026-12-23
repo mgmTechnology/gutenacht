@@ -28,12 +28,31 @@ class UnmuteReceiver : BroadcastReceiver() {
     }
 }
 
-/** Nach Neustart oder App-Update: Alarme sind verloren und werden neu aufgebaut. */
+/** Beginn des Nachtplans. Ohne Service-Start wird nur der nächste Termin geplant. */
+class PlanReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (TimerService.start(context, TimerService.ACTION_PLAN_START)) return
+        val pending = goAsync()
+        CoroutineScope(Dispatchers.Default).launch {
+            try {
+                context.container.plan.apply(context.container.repo.currentSettings().plan)
+            } finally {
+                pending.finish()
+            }
+        }
+    }
+}
+
+/** Nach Neustart, App-Update oder Zeitumstellung werden die Alarme neu aufgebaut. */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != Intent.ACTION_BOOT_COMPLETED &&
-            intent.action != Intent.ACTION_MY_PACKAGE_REPLACED
-        ) return
+        val handled = setOf(
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_MY_PACKAGE_REPLACED,
+            Intent.ACTION_TIME_CHANGED,
+            Intent.ACTION_TIMEZONE_CHANGED,
+        )
+        if (intent.action !in handled) return
         if (!TimerService.start(context, TimerService.ACTION_RESTORE)) {
             Log.w("BootReceiver", "Service konnte nicht gestartet werden")
         }

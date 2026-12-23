@@ -44,6 +44,14 @@ sequenceDiagram
 | `USE_EXACT_ALARM` | ja | Verteilung nur auf eigene Geräte |
 | DI | manueller Container | Projektgröße |
 
+## Nachtplan
+Startet an den gewählten Tagen automatisch. Ein laufender, längerer Timer wird nicht verkürzt.
+Liegt der Beginn in einer Zeit, in der das Gerät aus war, wird er nicht nachgeholt.
+
+## Automatisch bauen
+`watch.cmd` starten und offen lassen: baut bei jedem neuen Commit im Ordner. Achtung: Dabei läuft
+der jeweils eingecheckte Build-Code ohne Rückfrage auf dem Rechner. Ende mit Strg+C.
+
 ## Bekannte Grenzen
 - "App beenden erzwingen" löscht Alarme; der Ton bleibt stumm, bis die App wieder geöffnet wird.
 - Hersteller-Akkusparfunktionen (z. B. Xiaomi) können den Service beenden.
@@ -62,7 +70,9 @@ sequenceDiagram
 - [ ] Android 17: `adb shell cmd audio set-enable-hardening throw`, dann `adb logcat | grep AudioHardening`.
       Der Schalter verlangt auch bei targetSdk 36 das While-in-Use-Recht; Meldungen beim Ablauf
       nach Neustart sind dann erwartbar. Danach wieder auf `disable` bzw. Gerät neu starten.
-- [ ] Kachel und Widget bei beendeter App
+- [ ] Kachel, Widget und App-Shortcuts bei beendeter App
+- [ ] Nachtplan bei gesperrtem Bildschirm, auch nach Neustart
+- [ ] "Bis zum Wecker"
 
 ## Nicht enthalten
 Kalender-Sync, Geofencing, VIP-Ausnahmen, englische Übersetzung.

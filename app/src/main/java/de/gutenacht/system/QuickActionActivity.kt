@@ -22,7 +22,7 @@ class QuickActionActivity : ComponentActivity() {
         super.onResume()
         if (handled) return
         handled = true
-        val minutes = intent.getIntExtra(EXTRA_MINUTES, 0)
+        val minutes = intent.data?.lastPathSegment?.toIntOrNull() ?: 0
         lifecycleScope.launch {
             val timer = container.timer
             if (minutes > 0) {
@@ -43,13 +43,10 @@ class QuickActionActivity : ComponentActivity() {
     }
 
     companion object {
-        private const val EXTRA_MINUTES = "minutes"
-
         /** minutes = 0 beendet den Timer. Die URI macht die PendingIntents unterscheidbar. */
         fun intent(context: Context, minutes: Int): Intent =
             Intent(context, QuickActionActivity::class.java)
                 .setData(Uri.parse("gutenacht://quick/$minutes"))
-                .putExtra(EXTRA_MINUTES, minutes)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
     }
 }

@@ -5,6 +5,7 @@ import android.content.Context
 import android.service.quicksettings.TileService
 import android.util.Log
 import androidx.glance.appwidget.updateAll
+import de.gutenacht.data.model.MuteMode
 import de.gutenacht.data.model.TimerState
 import de.gutenacht.data.repository.PreferencesRepo
 import de.gutenacht.domain.AudioController
@@ -13,6 +14,8 @@ import de.gutenacht.tile.MuteTileService
 import de.gutenacht.widget.MuteWidget
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.time.LocalTime
+import java.time.ZonedDateTime
 
 /**
  * Einzige Stelle, die den Timer-Zustand ändert. Der Mutex verhindert, dass UI,
@@ -27,7 +30,7 @@ class TimerController(
     private val mutex = Mutex()
 
     /** Nur aus sichtbarer Activity aufrufen (Android 17: Audio-Härtung). false = Zugriff fehlt. */
-    suspend fun start(endTimeMillis: Long): Boolean = mutex.withLock {
+    suspend fun start(endTimeMillis: Long, mode: MuteMode? = null): Boolean = mutex.withLock {
         if (!audio.hasPolicyAccess()) return@withLock false
         val settings = repo.currentSettings()
         val old = repo.currentTimer()
@@ -38,9 +41,10 @@ class TimerController(
                 baseline = TimerLogic.baseline(current, old.previous, old.applied)
                 audio.restore(TimerLogic.restorePlan(current, old.previous, old.applied))
             }
-            audio.apply(settings.mode, settings.muteMedia)
+            val selected = mode ?: settings.mode
+            audio.apply(selected, settings.muteMedia)
             current = audio.snapshot()
-            repo.saveTimer(TimerState(true, endTimeMillis, settings.mode, baseline, current))
+            repo.saveTimer(TimerState(true, endTimeMillis, selected, baseline, current))
         } catch (e: SecurityException) {
             Log.w(TAG, "Stummschalten nicht erlaubt", e)
             return@withLock false
@@ -48,6 +52,18 @@ class TimerController(
         scheduler.schedule(endTimeMillis)
         refreshSurfaces()
         true
+    }
+
+    /** Beginn des Nachtplans. Ein laufender, längerer Timer wird nicht verkürzt. */
+    suspend fun startPlanned(): Boolean {
+        val plan = repo.currentSettings().plan
+        if (!plan.enabled) return true
+        val end = TimerLogic.nextOccurrence(
+            ZonedDateTime.now(),
+            LocalTime.of(plan.endMinute / 60, plan.endMinute % 60),
+        ).toInstant().toEpochMilli()
+        val running = repo.currentTimer()
+        return start(if (running.isActive) maxOf(end, running.endTimeMillis) else end, plan.mode)
     }
 
     suspend fun extend(minutes: Int) = mutex.withLock {
@@ -84,6 +100,7 @@ class TimerController(
             restored = false
         }
         scheduler.cancel()
+        if (restored && repo.currentSettings().notifyOnEnd) Notifications.showEnded(context)
         repo.saveTimer(state.copy(isActive = false))
         refreshSurfaces()
         return restored

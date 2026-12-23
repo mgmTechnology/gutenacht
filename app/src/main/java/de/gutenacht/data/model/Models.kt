@@ -14,6 +14,15 @@ data class TimerState(
     val applied: AudioSnapshot = AudioSnapshot(0, 0, 0),
 )
 
+/** Automatischer Nachtplan. Zeiten in Minuten ab Mitternacht, Tage 1 = Montag (Tag des Beginns). */
+data class NightPlan(
+    val enabled: Boolean = false,
+    val startMinute: Int = 22 * 60 + 30,
+    val endMinute: Int = 6 * 60 + 30,
+    val days: Set<Int> = (1..7).toSet(),
+    val mode: MuteMode = MuteMode.DND,
+)
+
 data class Settings(
     val mode: MuteMode = MuteMode.SILENT,
     val textLarge: Boolean = false,
@@ -22,4 +31,6 @@ data class Settings(
     val customPresets: List<Int> = listOf(5, 10, 20, 25, 50, 75, 90, 150, 480),
     val widgetPresets: List<Int> = listOf(30, 60, 120),
     val tileMinutes: Int = 30,
+    val notifyOnEnd: Boolean = false,
+    val plan: NightPlan = NightPlan(),
 )
