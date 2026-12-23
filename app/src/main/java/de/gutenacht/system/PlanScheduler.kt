@@ -7,7 +7,9 @@ import android.content.Intent
 import de.gutenacht.data.model.NightPlan
 import de.gutenacht.domain.TimerLogic
 import java.time.DayOfWeek
+import java.time.Instant
 import java.time.LocalTime
+import java.time.ZoneId
 import java.time.ZonedDateTime
 
 /** Es ist immer höchstens der nächste Beginn geplant. */
@@ -33,6 +35,22 @@ class PlanScheduler(private val context: Context) {
             alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, intent())
         } else {
             alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, intent())
+        }
+    }
+
+    fun scheduleRecheck(endMillis: Long) {
+        val end = Instant.ofEpochMilli(endMillis).atZone(ZoneId.systemDefault())
+        val at = TimerLogic.planRecheck(ZonedDateTime.now(), end)?.toInstant()?.toEpochMilli() ?: return
+        val pending = PendingIntent.getBroadcast(
+            context,
+            2,
+            Intent(context, PlanReceiver::class.java).setAction(PlanReceiver.ACTION_RECHECK),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        if (AlarmScheduler(context).canScheduleExact()) {
+            alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
+        } else {
+            alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
         }
     }
 

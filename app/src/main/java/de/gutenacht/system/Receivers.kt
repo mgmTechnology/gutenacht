@@ -31,6 +31,11 @@ class UnmuteReceiver : BroadcastReceiver() {
 /** Beginn des Nachtplans. Ohne Service-Start wird nur der nächste Termin geplant. */
 class PlanReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == ACTION_RECHECK) {
+            // Scheitert der Start, bleibt die bisherige Endzeit bestehen.
+            TimerService.start(context, TimerService.ACTION_PLAN_RECHECK)
+            return
+        }
         if (TimerService.start(context, TimerService.ACTION_PLAN_START)) return
         val pending = goAsync()
         CoroutineScope(Dispatchers.Default).launch {
@@ -40,6 +45,10 @@ class PlanReceiver : BroadcastReceiver() {
                 pending.finish()
             }
         }
+    }
+
+    companion object {
+        const val ACTION_RECHECK = "de.gutenacht.PLAN_RECHECK"
     }
 }
 

@@ -68,6 +68,12 @@ class TimerLogicTest {
         assertEquals(fixed, TimerLogic.planEnd(at(22, 30), LocalTime.of(6, 30), null))
     }
 
+    @Test fun planRechecksAfterMidnightOnlyWhileRunning() {
+        val end = at(6, 30).plusDays(1)
+        assertEquals(at(0, 5).plusDays(1), TimerLogic.planRecheck(at(22, 30), end))
+        assertNull(TimerLogic.planRecheck(at(0, 30), at(6, 30)))
+    }
+
     @Test fun halfHourSlotsSkipTooClose() {
         val slots = TimerLogic.halfHourSlots(at(10, 55), 3)
         assertEquals(listOf(at(11, 30), at(12, 0), at(12, 30)), slots)

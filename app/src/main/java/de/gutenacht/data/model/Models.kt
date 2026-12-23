@@ -12,6 +12,8 @@ data class TimerState(
     val previous: AudioSnapshot = AudioSnapshot(0, 0, 0),
     /** Zustand direkt nach dem Anwenden, zum Erkennen manueller Änderungen. */
     val applied: AudioSnapshot = AudioSnapshot(0, 0, 0),
+    /** Endzeit stammt vom Nachtplan und darf von ihm angepasst werden. */
+    val planManaged: Boolean = false,
 )
 
 /** Automatischer Nachtplan. Zeiten in Minuten ab Mitternacht, Tage 1 = Montag (Tag des Beginns). */

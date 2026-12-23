@@ -48,6 +48,10 @@ class TimerService : Service() {
                     container.plan.apply(container.repo.currentSettings().plan)
                     true
                 }
+                ACTION_PLAN_RECHECK -> {
+                    timer.recheckPlanEnd()
+                    true
+                }
                 // ACTION_SHOW, ACTION_RESTORE und Neustart durch das System (intent == null)
                 else -> {
                     container.plan.apply(container.repo.currentSettings().plan)
@@ -56,6 +60,9 @@ class TimerService : Service() {
                         timer.expire()
                     } else {
                         if (state.isActive) container.scheduler.schedule(state.endTimeMillis)
+                        if (state.isActive && state.planManaged) {
+                            container.plan.scheduleRecheck(state.endTimeMillis)
+                        }
                         true
                     }
                 }
@@ -86,6 +93,7 @@ class TimerService : Service() {
         const val ACTION_EXTEND = "extend"
         const val ACTION_RESTORE = "restore"
         const val ACTION_PLAN_START = "plan_start"
+        const val ACTION_PLAN_RECHECK = "plan_recheck"
 
         fun intent(context: Context, action: String): Intent =
             Intent(context, TimerService::class.java).setAction(action)

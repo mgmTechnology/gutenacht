@@ -54,7 +54,8 @@ der jeweils eingecheckte Build-Code ohne Rückfrage auf dem Rechner. Ende mit St
 
 ## Bekannte Grenzen
 - HyperOS: Der Kalender belegt bis Mitternacht den "nächsten Wecker" (00:00). Vorher sind
-  "Bis zum Wecker" und "Mit dem Wecker enden" deshalb ohne Wirkung.
+  "Bis zum Wecker" deshalb ohne Wirkung. Der Nachtplan prüft um 00:05 erneut und passt sein Ende
+  an. Ein erst danach gestellter Wecker wird nicht berücksichtigt.
 - "App beenden erzwingen" löscht Alarme; der Ton bleibt stumm, bis die App wieder geöffnet wird.
 - Hersteller-Akkusparfunktionen (z. B. Xiaomi) können den Service beenden.
 - Die Lautlos-Umsetzung unterscheidet sich je nach Gerät (teils inklusive "Nicht stören").
