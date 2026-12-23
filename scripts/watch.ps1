@@ -14,5 +14,9 @@ while ($true) {
         "$head" | Set-Content -Encoding ascii 'logs\built-commit.txt'
         Write-Host "==> Warte auf neue Aenderungen ..." -ForegroundColor Cyan
     }
+    elseif (Test-Path 'install.request') {
+        Remove-Item 'install.request'
+        powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'install.ps1')
+    }
     Start-Sleep -Seconds 5
 }
