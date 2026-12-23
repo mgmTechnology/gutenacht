@@ -21,4 +21,9 @@ New-Item -ItemType Directory -Force -Path 'logs' | Out-Null
     ForEach-Object { "$_" } | Tee-Object -Variable output
 $code = $LASTEXITCODE
 @($output) + "EXITCODE=$code" | Set-Content -Encoding UTF8 'logs\build.log'
+# Einmalige Installation, wenn eine Anforderungsdatei vorliegt (nicht versioniert).
+if ($code -eq 0 -and (Test-Path 'install.request')) {
+    Remove-Item 'install.request'
+    powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'install.ps1')
+}
 exit $code
