@@ -1,0 +1,101 @@
+package de.gutenacht.system
+
+import android.content.ComponentName
+import android.content.Context
+import android.service.quicksettings.TileService
+import android.util.Log
+import androidx.glance.appwidget.updateAll
+import de.gutenacht.data.model.TimerState
+import de.gutenacht.data.repository.PreferencesRepo
+import de.gutenacht.domain.AudioController
+import de.gutenacht.domain.TimerLogic
+import de.gutenacht.tile.MuteTileService
+import de.gutenacht.widget.MuteWidget
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+/**
+ * Einzige Stelle, die den Timer-Zustand ändert. Der Mutex verhindert, dass UI,
+ * Benachrichtigung und Alarm gleichzeitig schreiben.
+ */
+class TimerController(
+    private val context: Context,
+    private val repo: PreferencesRepo,
+    private val audio: AudioController,
+    private val scheduler: AlarmScheduler,
+) {
+    private val mutex = Mutex()
+
+    /** Nur aus sichtbarer Activity aufrufen (Android 17: Audio-Härtung). false = Zugriff fehlt. */
+    suspend fun start(endTimeMillis: Long): Boolean = mutex.withLock {
+        if (!audio.hasPolicyAccess()) return@withLock false
+        val settings = repo.currentSettings()
+        val old = repo.currentTimer()
+        try {
+            var current = audio.snapshot()
+            var baseline = current
+            if (old.isActive) {
+                baseline = TimerLogic.baseline(current, old.previous, old.applied)
+                audio.restore(TimerLogic.restorePlan(current, old.previous, old.applied))
+            }
+            audio.apply(settings.mode, settings.muteMedia)
+            current = audio.snapshot()
+            repo.saveTimer(TimerState(true, endTimeMillis, settings.mode, baseline, current))
+        } catch (e: SecurityException) {
+            Log.w(TAG, "Stummschalten nicht erlaubt", e)
+            return@withLock false
+        }
+        scheduler.schedule(endTimeMillis)
+        refreshSurfaces()
+        true
+    }
+
+    suspend fun extend(minutes: Int) = mutex.withLock {
+        val state = repo.currentTimer()
+        if (state.isActive) {
+            val end = state.endTimeMillis + minutes * 60_000L
+            repo.saveTimer(state.copy(endTimeMillis = end))
+            scheduler.schedule(end)
+            refreshSurfaces()
+        }
+    }
+
+    /** Beendet den Timer. false = Ton konnte nicht zurückgesetzt werden. */
+    suspend fun stop(): Boolean = mutex.withLock { finish(repo.currentTimer()) }
+
+    /** Vom Alarm ausgelöst. Kommt er zu früh (z. B. nach Verlängerung), wird neu geplant. */
+    suspend fun expire(): Boolean = mutex.withLock {
+        val state = repo.currentTimer()
+        if (state.isActive && state.endTimeMillis - System.currentTimeMillis() > EARLY_TOLERANCE_MS) {
+            scheduler.schedule(state.endTimeMillis)
+            true
+        } else {
+            finish(state)
+        }
+    }
+
+    private suspend fun finish(state: TimerState): Boolean {
+        if (!state.isActive) return true
+        var restored = true
+        try {
+            audio.restore(TimerLogic.restorePlan(audio.snapshot(), state.previous, state.applied))
+        } catch (e: SecurityException) {
+            Log.w(TAG, "Zurücksetzen nicht erlaubt", e)
+            restored = false
+        }
+        scheduler.cancel()
+        repo.saveTimer(state.copy(isActive = false))
+        refreshSurfaces()
+        return restored
+    }
+
+    private suspend fun refreshSurfaces() {
+        MuteWidget().updateAll(context)
+        TileService.requestListeningState(context, ComponentName(context, MuteTileService::class.java))
+    }
+
+    private companion object {
+        const val TAG = "TimerController"
+        const val EARLY_TOLERANCE_MS = 2_000L
+    }
+}

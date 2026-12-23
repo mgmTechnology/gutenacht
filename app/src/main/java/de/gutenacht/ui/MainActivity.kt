@@ -1,0 +1,147 @@
+package de.gutenacht.ui
+
+import android.Manifest
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.gutenacht.R
+import de.gutenacht.ui.main.MainActions
+import de.gutenacht.ui.main.MainScreen
+import de.gutenacht.ui.main.MainViewModel
+import de.gutenacht.ui.main.Problem
+import de.gutenacht.ui.settings.SettingsScreen
+import de.gutenacht.ui.theme.GuteNachtTheme
+import de.gutenacht.ui.theme.Navy
+import de.gutenacht.ui.theme.NavyTop
+
+class MainActivity : ComponentActivity() {
+    private val viewModel by viewModels<MainViewModel>()
+
+    private val notificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+            // Ohne Freigabe läuft der Timer weiter, nur die Anzeige fehlt.
+        }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+        )
+        setContent {
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+            val problem by viewModel.problem.collectAsStateWithLifecycle()
+            var showSettings by rememberSaveable { mutableStateOf(false) }
+
+            GuteNachtTheme(state.settings.textLarge) {
+                CompositionLocalProvider(LocalContentColor provides Color.White) {
+                    Box(
+                        Modifier.fillMaxSize()
+                            .background(Brush.verticalGradient(listOf(NavyTop, Navy)))
+                            .safeDrawingPadding(),
+                    ) {
+                        if (showSettings) {
+                            SettingsScreen(
+                                settings = state.settings,
+                                onChange = viewModel::updateSettings,
+                                onOpenAppSettings = ::openAppDetails,
+                                onBack = { showSettings = false },
+                            )
+                        } else {
+                            MainScreen(
+                                state,
+                                MainActions(
+                                    startFor = { askForNotifications(); viewModel.startFor(it) },
+                                    startUntil = { askForNotifications(); viewModel.startUntil(it) },
+                                    stop = viewModel::stop,
+                                    extend = viewModel::extend,
+                                    updateSettings = viewModel::updateSettings,
+                                    openSettings = { showSettings = true },
+                                ),
+                            )
+                        }
+                    }
+                }
+
+                if (problem != Problem.NONE) {
+                    val restore = problem == Problem.RESTORE_FAILED
+                    AlertDialog(
+                        onDismissRequest = { viewModel.problem.value = Problem.NONE },
+                        title = {
+                            Text(stringResource(if (restore) R.string.error_restore_title else R.string.access_title))
+                        },
+                        text = {
+                            Text(stringResource(if (restore) R.string.error_restore_text else R.string.access_text))
+                        },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                viewModel.problem.value = Problem.NONE
+                                openPolicyAccess()
+                            }) { Text(stringResource(R.string.open_settings)) }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { viewModel.problem.value = Problem.NONE }) {
+                                Text(stringResource(R.string.cancel))
+                            }
+                        },
+                    )
+                }
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.reconcile()
+    }
+
+    private fun askForNotifications() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    private fun openPolicyAccess() {
+        try {
+            startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+        } catch (e: ActivityNotFoundException) {
+            openAppDetails()
+        }
+    }
+
+    private fun openAppDetails() {
+        startActivity(
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)),
+        )
+    }
+}

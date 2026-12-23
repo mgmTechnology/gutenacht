@@ -1,0 +1,105 @@
+package de.gutenacht.data.repository
+
+import android.content.Context
+import androidx.datastore.preferences.core.MutablePreferences
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import de.gutenacht.data.model.MuteMode
+import de.gutenacht.data.model.Settings
+import de.gutenacht.data.model.TimerState
+import de.gutenacht.domain.AudioSnapshot
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+
+private val Context.dataStore by preferencesDataStore(name = "gutenacht")
+
+class PreferencesRepo(private val context: Context) {
+
+    private object Keys {
+        val active = booleanPreferencesKey("is_timer_active")
+        val end = longPreferencesKey("end_time_millis")
+        val timerMode = stringPreferencesKey("timer_mode")
+        val previous = stringPreferencesKey("previous_audio")
+        val applied = stringPreferencesKey("applied_audio")
+        val mode = stringPreferencesKey("selected_mode")
+        val textLarge = booleanPreferencesKey("text_scale_large")
+        val muteMedia = booleanPreferencesKey("mute_media")
+        val useCustom = booleanPreferencesKey("use_custom_presets")
+        val custom = stringPreferencesKey("custom_presets")
+        val widget = stringPreferencesKey("widget_presets")
+        val tile = intPreferencesKey("tile_minutes")
+    }
+
+    val timerState: Flow<TimerState> =
+        context.dataStore.data.map(::toTimerState).distinctUntilChanged()
+
+    val settings: Flow<Settings> =
+        context.dataStore.data.map(::toSettings).distinctUntilChanged()
+
+    suspend fun currentTimer(): TimerState = timerState.first()
+
+    suspend fun currentSettings(): Settings = settings.first()
+
+    suspend fun saveTimer(state: TimerState) {
+        context.dataStore.edit {
+            it[Keys.active] = state.isActive
+            it[Keys.end] = state.endTimeMillis
+            it[Keys.timerMode] = state.mode.name
+            it[Keys.previous] = state.previous.encode()
+            it[Keys.applied] = state.applied.encode()
+        }
+    }
+
+    suspend fun updateSettings(change: (Settings) -> Settings) {
+        context.dataStore.edit { prefs: MutablePreferences ->
+            val s = change(toSettings(prefs))
+            prefs[Keys.mode] = s.mode.name
+            prefs[Keys.textLarge] = s.textLarge
+            prefs[Keys.muteMedia] = s.muteMedia
+            prefs[Keys.useCustom] = s.useCustom
+            prefs[Keys.custom] = s.customPresets.joinToString(",")
+            prefs[Keys.widget] = s.widgetPresets.joinToString(",")
+            prefs[Keys.tile] = s.tileMinutes
+        }
+    }
+
+    private fun toTimerState(p: Preferences) = TimerState(
+        isActive = p[Keys.active] ?: false,
+        endTimeMillis = p[Keys.end] ?: 0L,
+        mode = modeOf(p[Keys.timerMode]),
+        previous = decodeSnapshot(p[Keys.previous]),
+        applied = decodeSnapshot(p[Keys.applied]),
+    )
+
+    private fun toSettings(p: Preferences): Settings {
+        val d = Settings()
+        return Settings(
+            mode = modeOf(p[Keys.mode]),
+            textLarge = p[Keys.textLarge] ?: d.textLarge,
+            muteMedia = p[Keys.muteMedia] ?: d.muteMedia,
+            useCustom = p[Keys.useCustom] ?: d.useCustom,
+            customPresets = intList(p[Keys.custom], d.customPresets),
+            widgetPresets = intList(p[Keys.widget], d.widgetPresets),
+            tileMinutes = p[Keys.tile] ?: d.tileMinutes,
+        )
+    }
+
+    private fun modeOf(name: String?) = MuteMode.entries.firstOrNull { it.name == name } ?: MuteMode.SILENT
+
+    private fun intList(raw: String?, default: List<Int>): List<Int> =
+        raw?.split(",")?.mapNotNull(String::toIntOrNull)?.takeIf { it.size == default.size } ?: default
+
+    private fun AudioSnapshot.encode() = "$ringerMode,$interruptionFilter,$mediaVolume"
+
+    private fun decodeSnapshot(raw: String?): AudioSnapshot {
+        val v = intList(raw, listOf(0, 0, 0))
+        return AudioSnapshot(v[0], v[1], v[2])
+    }
+}
