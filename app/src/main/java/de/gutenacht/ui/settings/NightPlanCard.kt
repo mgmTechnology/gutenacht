@@ -23,6 +23,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -35,12 +36,12 @@ import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
-import java.util.Locale
 
 @Composable
 fun NightPlanCard(plan: NightPlan, onChange: (NightPlan) -> Unit) {
     var picking by rememberSaveable { mutableStateOf<Boolean?>(null) } // true = Beginn, false = Ende
     val context = LocalContext.current
+    val locale = LocalConfiguration.current.locales[0]
     val pattern = DateTimeFormatter.ofPattern(if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm a")
     fun label(minute: Int) = LocalTime.of(minute / 60, minute % 60).format(pattern)
 
@@ -75,7 +76,7 @@ fun NightPlanCard(plan: NightPlan, onChange: (NightPlan) -> Unit) {
                                 val days = if (day.value in plan.days) plan.days - day.value else plan.days + day.value
                                 onChange(plan.copy(days = days))
                             },
-                            label = { Text(day.getDisplayName(TextStyle.SHORT, Locale.getDefault())) },
+                            label = { Text(day.getDisplayName(TextStyle.SHORT, locale)) },
                         )
                     }
                 }
