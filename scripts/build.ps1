@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Testet und baut die Debug-APK, schreibt die Ausgabe nach logs\build.log.
+  Testet, prueft (Lint) und baut die Debug-APK, schreibt die Ausgabe nach logs\build.log.
 #>
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $PSScriptRoot
@@ -17,7 +17,7 @@ if (-not (Test-Path 'local.properties') -and (Test-Path 'C:\Dev\Android\SDK')) {
 }
 
 New-Item -ItemType Directory -Force -Path 'logs' | Out-Null
-& .\gradlew.bat testDebugUnitTest assembleDebug --console=plain 2>&1 |
+& .\gradlew.bat testDebugUnitTest lintDebug assembleDebug --console=plain 2>&1 |
     ForEach-Object { "$_" } | Tee-Object -Variable output
 $code = $LASTEXITCODE
 @($output) + "EXITCODE=$code" | Set-Content -Encoding UTF8 'logs\build.log'

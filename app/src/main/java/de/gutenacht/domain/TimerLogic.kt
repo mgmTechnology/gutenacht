@@ -63,7 +63,7 @@ object TimerLogic {
         val usable = alarm != null &&
             !alarm.isBefore(now.plusHours(1)) &&
             !alarm.isAfter(fixed.plusHours(3))
-        return if (usable) alarm!! else fixed
+        return if (usable) alarm else fixed
     }
 
     /** Die nächsten halben Stunden, mindestens 10 Minuten in der Zukunft. */
