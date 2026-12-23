@@ -14,7 +14,7 @@
     <string name="cancel">Cancel</string>
     <string name="back">Back</string>
     <string name="action_extend">+%1$d min</string>
-    <string name="action_stop">Unmute now</string>
+    <string name="action_stop">Back to normal</string>
     <string name="settings">Settings</string>
     <string name="setting_media">Also set media volume to 0</string>
     <string name="setting_tile">Quick Settings tile duration</string>
@@ -86,4 +86,8 @@
     <string name="group_quick">Quick access</string>
     <string name="group_look">Appearance</string>
     <string name="group_help">Help</string>
+    <string name="hint_normal">Ends all muting: sound, notices and Do not disturb. Muted sliders are set to half volume.</string>
+    <string name="normal_done">Sound is back on</string>
+    <string name="dnd_external_title">Do not disturb is still on</string>
+    <string name="dnd_external_text">It was turned on outside the app and can only be ended there: swipe down from the top right and tap Do not disturb.</string>
 </resources>

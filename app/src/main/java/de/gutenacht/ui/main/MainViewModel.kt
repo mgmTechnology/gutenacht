@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import de.gutenacht.container
 import de.gutenacht.data.model.Settings
 import de.gutenacht.data.model.TimerState
+import de.gutenacht.system.TimerController
 import de.gutenacht.system.TimerService
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,11 +22,13 @@ data class UiState(
     val now: Long = System.currentTimeMillis(),
 )
 
-enum class Problem { NONE, NEEDS_POLICY_ACCESS, RESTORE_FAILED }
+enum class Problem { NONE, NEEDS_POLICY_ACCESS, RESTORE_FAILED, DND_STILL_ON }
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val container = app.container
     val problem = MutableStateFlow(Problem.NONE)
+    /** Kurze Bestätigung nach "Alles wieder normal". */
+    val done = MutableStateFlow(false)
 
     private val ticker = flow {
         while (true) {
@@ -49,6 +52,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun stop() = viewModelScope.launch {
         if (!container.timer.stop()) problem.value = Problem.RESTORE_FAILED
+        TimerService.start(getApplication(), TimerService.ACTION_SHOW)
+    }
+
+    fun makeNormal() = viewModelScope.launch {
+        when (container.timer.makeNormal()) {
+            TimerController.NormalResult.DONE -> done.value = true
+            TimerController.NormalResult.DND_STILL_ON -> problem.value = Problem.DND_STILL_ON
+            TimerController.NormalResult.NO_ACCESS -> problem.value = Problem.NEEDS_POLICY_ACCESS
+        }
         TimerService.start(getApplication(), TimerService.ACTION_SHOW)
     }
 

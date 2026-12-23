@@ -61,7 +61,7 @@ import java.util.Date
 data class MainActions(
     val startFor: (Int) -> Unit,
     val startUntil: (Long) -> Unit,
-    val stop: () -> Unit,
+    val makeNormal: () -> Unit,
     val extend: () -> Unit,
     val updateSettings: ((Settings) -> Settings) -> Unit,
     val openSettings: () -> Unit,
@@ -92,6 +92,10 @@ fun MainScreen(state: UiState, actions: MainActions) {
                     },
                 ),
             )
+            OutlinedButton(onClick = actions.makeNormal, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                Text(stringResource(R.string.action_stop), style = MaterialTheme.typography.titleMedium)
+            }
+            Hint(stringResource(R.string.hint_normal))
             TimerCard(state, actions)
         }
         WakeCard(state.settings.wake) { wake ->
@@ -143,7 +147,7 @@ private fun ActiveTimer(state: UiState, actions: MainActions) {
                 TimerLogic.countdown(state.timer.endTimeMillis - state.now),
                 style = MaterialTheme.typography.displayMedium,
             )
-            Button(onClick = actions.stop, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+            Button(onClick = actions.makeNormal, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                 Text(stringResource(R.string.action_stop), style = MaterialTheme.typography.titleLarge)
             }
             OutlinedButton(onClick = actions.extend, modifier = Modifier.fillMaxWidth()) {

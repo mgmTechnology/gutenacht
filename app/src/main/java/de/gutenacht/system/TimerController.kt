@@ -112,6 +112,24 @@ class TimerController(
     /** Beendet den Timer. false = Ton konnte nicht zurückgesetzt werden. */
     suspend fun stop(): Boolean = mutex.withLock { finish(repo.currentTimer()) }
 
+    enum class NormalResult { DONE, DND_STILL_ON, NO_ACCESS }
+
+    /** Beendet den Timer und schaltet alles laut, unabhängig vom Zustand davor. */
+    suspend fun makeNormal(): NormalResult = mutex.withLock {
+        if (!audio.hasPolicyAccess()) return@withLock NormalResult.NO_ACCESS
+        val state = repo.currentTimer()
+        val audible = try {
+            audio.makeAudible()
+        } catch (e: SecurityException) {
+            Log.w(TAG, "Lautschalten nicht erlaubt", e)
+            return@withLock NormalResult.NO_ACCESS
+        }
+        scheduler.cancel()
+        if (state.isActive) repo.saveTimer(state.copy(isActive = false))
+        refreshSurfaces()
+        if (audible) NormalResult.DONE else NormalResult.DND_STILL_ON
+    }
+
     /** Vom Alarm ausgelöst. Kommt er zu früh (z. B. nach Verlängerung), wird neu geplant. */
     suspend fun expire(): Boolean = mutex.withLock {
         val state = repo.currentTimer()

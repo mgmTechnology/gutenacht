@@ -54,6 +54,19 @@ class AudioController(context: Context) {
         NotificationManager.Policy.CONVERSATION_SENDERS_IMPORTANT,
     )
 
+    /**
+     * Alles hörbar: "Nicht stören" aus, Klingelmodus normal, stumme Regler auf halbe Stärke.
+     * false = "Nicht stören" bleibt an, weil es außerhalb der App eingeschaltet wurde.
+     */
+    fun makeAudible(): Boolean {
+        notifications.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
+        audio.ringerMode = AudioManager.RINGER_MODE_NORMAL
+        listOf(AudioManager.STREAM_RING, AudioManager.STREAM_NOTIFICATION, AudioManager.STREAM_MUSIC)
+            .filter { audio.getStreamVolume(it) == 0 }
+            .forEach { audio.setStreamVolume(it, audio.getStreamMaxVolume(it) / 2, 0) }
+        return notifications.currentInterruptionFilter == NotificationManager.INTERRUPTION_FILTER_ALL
+    }
+
     /** Reihenfolge: erst DND, dann Klingelmodus, da DND den Klingelmodus beeinflussen kann. */
     fun restore(change: AudioChange) {
         change.interruptionFilter

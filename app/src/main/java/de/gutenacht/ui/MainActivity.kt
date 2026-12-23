@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.widget.Toast
 import androidx.compose.runtime.LaunchedEffect
 import androidx.core.view.WindowCompat
 import android.provider.Settings
@@ -59,6 +60,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val state by viewModel.uiState.collectAsStateWithLifecycle()
             val problem by viewModel.problem.collectAsStateWithLifecycle()
+            val done by viewModel.done.collectAsStateWithLifecycle()
             var showSettings by rememberSaveable { mutableStateOf(false) }
 
             val palette = paletteFor(state.settings.theme)
@@ -89,7 +91,7 @@ class MainActivity : ComponentActivity() {
                                 MainActions(
                                     startFor = { askForNotifications(); viewModel.startFor(it) },
                                     startUntil = { askForNotifications(); viewModel.startUntil(it) },
-                                    stop = viewModel::stop,
+                                    makeNormal = viewModel::makeNormal,
                                     extend = viewModel::extend,
                                     updateSettings = viewModel::updateSettings,
                                     openSettings = { showSettings = true },
@@ -100,7 +102,25 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                if (problem != Problem.NONE) {
+                if (done) {
+                    LaunchedEffect(Unit) {
+                        Toast.makeText(this@MainActivity, R.string.normal_done, Toast.LENGTH_SHORT).show()
+                        viewModel.done.value = false
+                    }
+                }
+                if (problem == Problem.DND_STILL_ON) {
+                    AlertDialog(
+                        onDismissRequest = { viewModel.problem.value = Problem.NONE },
+                        title = { Text(stringResource(R.string.dnd_external_title)) },
+                        text = { Text(stringResource(R.string.dnd_external_text)) },
+                        confirmButton = {
+                            TextButton(onClick = { viewModel.problem.value = Problem.NONE }) {
+                                Text(stringResource(R.string.ok))
+                            }
+                        },
+                    )
+                }
+                if (problem == Problem.NEEDS_POLICY_ACCESS || problem == Problem.RESTORE_FAILED) {
                     val restore = problem == Problem.RESTORE_FAILED
                     AlertDialog(
                         onDismissRequest = { viewModel.problem.value = Problem.NONE },

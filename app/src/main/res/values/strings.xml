@@ -14,7 +14,7 @@
     <string name="cancel">Abbrechen</string>
     <string name="back">Zurück</string>
     <string name="action_extend">+%1$d Min.</string>
-    <string name="action_stop">Jetzt laut</string>
+    <string name="action_stop">Alles wieder normal</string>
     <string name="settings">Einstellungen</string>
     <string name="setting_media">Medienlautstärke ebenfalls auf 0</string>
     <string name="setting_tile">Dauer der Schnelleinstellungs-Kachel</string>
@@ -86,4 +86,8 @@
     <string name="group_quick">Schnellzugriff</string>
     <string name="group_look">Darstellung</string>
     <string name="group_help">Hilfe</string>
+    <string name="hint_normal">Beendet jede Stummschaltung der App: Ton, Hinweise und „Nicht stören“. Stumme Regler werden auf halbe Lautstärke gestellt.</string>
+    <string name="normal_done">Alles ist wieder hörbar</string>
+    <string name="dnd_external_title">„Nicht stören“ ist noch an</string>
+    <string name="dnd_external_text">Es wurde außerhalb der App eingeschaltet und darf nur dort beendet werden: von oben rechts wischen und „Nicht stören“ antippen.</string>
 </resources>
