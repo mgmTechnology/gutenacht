@@ -108,7 +108,7 @@ class PreferencesRepo(private val context: Context) {
     private fun toTimerState(p: Preferences) = TimerState(
         isActive = p[Keys.active] ?: false,
         endTimeMillis = p[Keys.end] ?: 0L,
-        mode = modeOf(p[Keys.timerMode]),
+        mode = (modeOf(p[Keys.timerMode])).withoutSilent(),
         previous = decodeSnapshot(p[Keys.previous]),
         applied = decodeSnapshot(p[Keys.applied]),
         planManaged = p[Keys.planManaged] ?: false,
@@ -117,7 +117,7 @@ class PreferencesRepo(private val context: Context) {
     private fun toSettings(p: Preferences): Settings {
         val d = Settings()
         return Settings(
-            mode = modeOf(p[Keys.mode]),
+            mode = (modeOf(p[Keys.mode])).withoutSilent(),
             textLarge = p[Keys.textLarge] ?: d.textLarge,
             muteMedia = p[Keys.muteMedia] ?: d.muteMedia,
             widgetPresets = intList(p[Keys.widget], d.widgetPresets),
@@ -140,7 +140,7 @@ class PreferencesRepo(private val context: Context) {
                 startMinute = p[Keys.planStart] ?: d.plan.startMinute,
                 endMinute = p[Keys.planEnd] ?: d.plan.endMinute,
                 days = p[Keys.planDays]?.split(",")?.mapNotNull(String::toIntOrNull)?.toSet() ?: d.plan.days,
-                mode = p[Keys.planMode]?.let(::modeOf) ?: d.plan.mode,
+                mode = (p[Keys.planMode]?.let(::modeOf) ?: d.plan.mode).withoutSilent(),
                 endAtAlarm = p[Keys.planAlarm] ?: d.plan.endAtAlarm,
             ),
         )
@@ -158,3 +158,6 @@ class PreferencesRepo(private val context: Context) {
         return AudioSnapshot(v[0], v[1], v[2])
     }
 }
+
+/** "Lautlos" gibt es in der Oberfläche nicht mehr; alte Einstellungen werden zu "Alles still". */
+private fun MuteMode.withoutSilent() = if (this == MuteMode.SILENT) MuteMode.DND else this

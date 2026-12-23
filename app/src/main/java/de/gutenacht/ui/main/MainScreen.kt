@@ -19,6 +19,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -38,9 +39,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -85,22 +83,13 @@ fun MainScreen(state: UiState, actions: MainActions) {
             // Während ein Timer läuft, zählen nur Restzeit, Verlängern und Beenden.
             ActiveTimer(state, actions)
         } else {
-            Text(stringResource(R.string.next_timer_mode), style = MaterialTheme.typography.titleSmall)
-            ModeSelector(state.settings.mode) { mode -> actions.updateSettings { it.copy(mode = mode) } }
-            Hint(
-                stringResource(
-                    when (state.settings.mode) {
-                        MuteMode.SILENT -> R.string.hint_silent
-                        MuteMode.VIBRATE -> R.string.hint_vibrate
-                        MuteMode.DND -> if (state.settings.priorityChats) R.string.hint_dnd_priority else R.string.hint_dnd
-                    },
-                ),
-            )
+            Text(stringResource(R.string.mode_question), style = MaterialTheme.typography.titleSmall)
+            ModeSelector(state.settings) { mode -> actions.updateSettings { it.copy(mode = mode) } }
+            TimerCard(state, actions)
             OutlinedButton(onClick = actions.makeNormal, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                 Text(stringResource(R.string.action_stop), style = MaterialTheme.typography.titleMedium)
             }
             Hint(stringResource(R.string.hint_normal))
-            TimerCard(state, actions)
         }
         WakeCard(state.settings.wake) { wake ->
             if (wake.enabled) actions.requestNotifications()
@@ -184,39 +173,41 @@ private fun ActiveTimer(state: UiState, actions: MainActions) {
     }
 }
 
-/** Alle drei Modi sichtbar. Symbol über dem Text, damit auch große Schrift passt. */
+/** Genau zwei Möglichkeiten: gar nichts oder nur Vibration. */
 @Composable
-private fun ModeSelector(selected: MuteMode, onSelect: (MuteMode) -> Unit) {
-    val items = listOf(
-        Triple(MuteMode.SILENT, R.drawable.ic_bell_off, R.string.mode_silent),
-        Triple(MuteMode.VIBRATE, R.drawable.ic_vibrate, R.string.mode_vibrate),
-        Triple(MuteMode.DND, R.drawable.ic_dnd, R.string.mode_dnd),
-    )
+private fun ModeSelector(settings: Settings, onSelect: (MuteMode) -> Unit) {
     val shape = RoundedCornerShape(20.dp)
-    Row(
-        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        items.forEach { (mode, icon, label) ->
-            Column(
+    val silentHint = if (settings.priorityChats) R.string.mode_dnd_sub_priority else R.string.mode_dnd_sub
+    val items = listOf(
+        listOf(MuteMode.DND, R.drawable.ic_dnd, R.string.mode_dnd, silentHint),
+        listOf(MuteMode.VIBRATE, R.drawable.ic_vibrate, R.string.mode_vibrate, R.string.mode_vibrate_sub),
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        items.forEach { (mode, icon, title, sub) ->
+            val selected = mode == settings.mode
+            Row(
                 modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
+                    .fillMaxWidth()
                     .clip(shape)
-                    .background(if (mode == selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface)
-                    .border(1.dp, if (mode == selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant, shape)
-                    .selectable(selected = mode == selected, role = Role.RadioButton) { onSelect(mode) }
-                    .padding(horizontal = 4.dp, vertical = 10.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+                    .background(
+                        if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
+                    )
+                    .border(
+                        if (selected) 2.dp else 1.dp,
+                        if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                        shape,
+                    )
+                    .selectable(selected = selected, role = Role.RadioButton) { onSelect(mode as MuteMode) }
+                    .padding(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Icon(painterResource(icon), contentDescription = null, Modifier.size(24.dp))
-                Text(
-                    stringResource(label),
-                    style = MaterialTheme.typography.labelLarge,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                )
+                RadioButton(selected = selected, onClick = null)
+                Icon(painterResource(icon as Int), contentDescription = null, Modifier.size(28.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(title as Int), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(sub as Int), style = MaterialTheme.typography.bodySmall)
+                }
             }
         }
     }

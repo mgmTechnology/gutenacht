@@ -5,8 +5,8 @@
     <string name="status_off">Stumm-Timer ist aus</string>
     <string name="status_until">Stumm bis %1$s</string>
     <string name="mode_silent">Lautlos</string>
-    <string name="mode_vibrate">Vibration</string>
-    <string name="mode_dnd">Nicht stören</string>
+    <string name="mode_vibrate">Nur Vibration</string>
+    <string name="mode_dnd">Alles still</string>
     <string name="custom_duration">Dauer (max. 24 Stunden)</string>
     <string name="hours">Stunden</string>
     <string name="minutes">Minuten</string>
@@ -66,10 +66,6 @@
     <string name="intro_title">So funktioniert Gute Nacht</string>
     <string name="intro_body">1. Wähle, wie still das Handy sein soll.\n2. Stell die Uhrzeit ein und tippe „Stumm bis“, oder nimm eine kurze Dauer.\n3. Danach stellt die App den Ton von selbst zurück.\n\nUnten kannst du zusätzlich einen Wecker stellen. Das Zahnrad oben öffnet Nachtplan und Einstellungen.</string>
     <string name="intro_ok">Verstanden</string>
-    <string name="hint_silent">Lautlos: Anrufe und Hinweise klingeln nicht. Der Wecker klingelt trotzdem.</string>
-    <string name="hint_vibrate">Vibration: kein Klingeln, aber das Handy brummt bei Anrufen und Hinweisen.</string>
-    <string name="hint_dnd">Nicht stören: nur Wecker kommen durch, keine Anrufe. Am besten für die Nacht.</string>
-    <string name="hint_dnd_priority">Nicht stören: nur Wecker und Prioritäts-Chats kommen durch, keine Anrufe. Am besten für die Nacht.</string>
     <string name="hint_until">Uhrzeit mit −15/+15 oder durch Antippen ändern. Der Ton kommt dann von selbst zurück.</string>
     <string name="hint_wake">Eigener Wecker der App. Er beendet beim Klingeln auch einen laufenden Stumm-Timer.</string>
     <string name="hint_priority_chats">Gilt für „Nicht stören“. Chat so markieren: Benachrichtigung lange drücken und „Priorität“ wählen.</string>
@@ -94,5 +90,8 @@
     <string name="now_vibrate">Handy gerade: nur Vibration</string>
     <string name="now_silent">Handy gerade: lautlos</string>
     <string name="now_dnd">Handy gerade: „Nicht stören“</string>
-    <string name="next_timer_mode">Beim nächsten Timer:</string>
+    <string name="mode_question">Was soll während der Ruhezeit passieren?</string>
+    <string name="mode_dnd_sub">Kein Ton, keine Vibration. Nur der Wecker klingelt.</string>
+    <string name="mode_dnd_sub_priority">Kein Ton, keine Vibration. Ausnahme: Wecker und Prioritäts-Chats.</string>
+    <string name="mode_vibrate_sub">Kein Klingelton, das Handy brummt bei Anrufen und Nachrichten.</string>
 </resources>

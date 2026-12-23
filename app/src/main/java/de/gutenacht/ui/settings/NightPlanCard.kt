@@ -82,7 +82,6 @@ fun NightPlanCard(plan: NightPlan, onChange: (NightPlan) -> Unit) {
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(
-                        MuteMode.SILENT to R.string.mode_silent,
                         MuteMode.VIBRATE to R.string.mode_vibrate,
                         MuteMode.DND to R.string.mode_dnd,
                     ).forEach { (mode, name) ->

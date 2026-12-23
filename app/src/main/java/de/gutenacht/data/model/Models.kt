@@ -46,7 +46,7 @@ enum class AppTheme(val label: String) {
 }
 
 data class Settings(
-    val mode: MuteMode = MuteMode.SILENT,
+    val mode: MuteMode = MuteMode.DND,
     val textLarge: Boolean = false,
     val introSeen: Boolean = false,
     val theme: AppTheme = AppTheme.NIGHT,

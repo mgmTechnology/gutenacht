@@ -5,8 +5,8 @@
     <string name="status_off">Silence timer is off</string>
     <string name="status_until">Muted until %1$s</string>
     <string name="mode_silent">Silent</string>
-    <string name="mode_vibrate">Vibrate</string>
-    <string name="mode_dnd">Do not disturb</string>
+    <string name="mode_vibrate">Vibrate only</string>
+    <string name="mode_dnd">All quiet</string>
     <string name="custom_duration">Duration (max. 24 hours)</string>
     <string name="hours">Hours</string>
     <string name="minutes">Minutes</string>
@@ -66,10 +66,6 @@
     <string name="intro_title">How Gute Nacht works</string>
     <string name="intro_body">1. Choose how quiet the phone should be.\n2. Set the time and tap “Muted until”, or pick a short duration.\n3. The app then restores the sound by itself.\n\nBelow you can also set an alarm. The gear opens night schedule and settings.</string>
     <string name="intro_ok">Got it</string>
-    <string name="hint_silent">Silent: calls and notices do not ring. The alarm still does.</string>
-    <string name="hint_vibrate">Vibrate: no ringing, but the phone buzzes for calls and notices.</string>
-    <string name="hint_dnd">Do not disturb: only alarms get through, no calls. Best for the night.</string>
-    <string name="hint_dnd_priority">Do not disturb: only alarms and priority chats get through, no calls. Best for the night.</string>
     <string name="hint_until">Change the time with −15/+15 or by tapping it. Sound then returns by itself.</string>
     <string name="hint_wake">The app’s own alarm. When it rings it also ends a running mute timer.</string>
     <string name="hint_priority_chats">For Do not disturb. To mark a chat: long-press its notification and choose “Priority”.</string>
@@ -94,5 +90,8 @@
     <string name="now_vibrate">Phone now: vibrate only</string>
     <string name="now_silent">Phone now: silent</string>
     <string name="now_dnd">Phone now: do not disturb</string>
-    <string name="next_timer_mode">For the next timer:</string>
+    <string name="mode_question">What should happen during quiet time?</string>
+    <string name="mode_dnd_sub">No sound, no vibration. Only the alarm rings.</string>
+    <string name="mode_dnd_sub_priority">No sound, no vibration. Except alarms and priority chats.</string>
+    <string name="mode_vibrate_sub">No ringtone, the phone buzzes for calls and messages.</string>
 </resources>
