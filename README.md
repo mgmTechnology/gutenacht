@@ -1,10 +1,17 @@
 # Gute Nacht
 
-Zeitgesteuertes Stummschalten (Lautlos, Vibration, Nicht stören) mit automatischem Zurücksetzen.
-minSdk 26, targetSdk 36, compileSdk 37, Kotlin, Compose, MVVM ohne DI-Framework.
+Befristetes oder unbefristetes Stummschalten ("Alles still" oder "Nur Vibration") und ein davon
+unabhängiger Wecker. minSdk 26, targetSdk 36, compileSdk 37, Kotlin, Compose, MVVM ohne DI-Framework.
 
-**Stand:** Die reine Kotlin-Logik (`domain/TimerLogic.kt`) ist getestet. Der Android-Build und die
-Gerätetests stehen aus.
+**Stand 1.0.0:** Build, Unit-Tests und Lint laufen; Installation auf Redmi Note 17 (HyperOS).
+Die Gerätetests unten sind noch offen.
+
+## Bedienung
+- Reiter **Stummschalten:** wie still, befristet oder unbefristet, starten. Darunter "Jede Nacht automatisch".
+- Reiter **Wecker:** Zeit, Wochentage, Ton und/oder Vibration.
+- **Alles wieder normal:** hebt Stummschaltungen auf, auch wenn das Gerät vorher schon stumm war.
+  Von Hand im System eingeschaltetes "Nicht stören" kann die App nicht beenden.
+- "Alles still" lässt Wecker, Medien und (ab Android 15, abschaltbar) Prioritäts-Chats durch.
 
 ## Bauen
 Per Doppelklick auf `build.cmd` (Log: `logs/build.log`) oder von Hand:
@@ -45,7 +52,7 @@ sequenceDiagram
 | DI | manueller Container | Projektgröße |
 
 ## Nachtplan
-Startet an den gewählten Tagen automatisch. Ein laufender, längerer Timer wird nicht verkürzt.
+Startet an den gewählten Tagen automatisch. Unbefristetes Stummschalten bleibt unangetastet. Ein laufender, längerer Timer wird nicht verkürzt.
 Liegt der Beginn in einer Zeit, in der das Gerät aus war, wird er nicht nachgeholt.
 
 ## Automatisch bauen
@@ -53,8 +60,8 @@ Liegt der Beginn in einer Zeit, in der das Gerät aus war, wird er nicht nachgeh
 der jeweils eingecheckte Build-Code ohne Rückfrage auf dem Rechner. Ende mit Strg+C.
 
 ## Eigener Wecker
-Eine Weckzeit mit Wochentagen (ohne Tage: einmalig), Schlummern, Vibration, ansteigende Lautstärke,
-Abbruch nach 10 Minuten. Beim Klingeln wird ein laufender Stumm-Timer beendet.
+Eine Weckzeit mit Wochentagen (ohne Tage: einmalig), Schlummern, Ton und/oder Vibration, ansteigende
+Lautstärke, Abbruch nach 10 Minuten. Ein Wecker mit Ton beendet ein laufendes Stummschalten.
 
 **Vor produktiver Nutzung am Gerät prüfen.** Grenzen:
 - Nach einem Neustart klingelt er erst wieder, wenn das Gerät einmal entsperrt wurde (kein Direct Boot).
@@ -73,18 +80,12 @@ Abbruch nach 10 Minuten. Beim Klingeln wird ein laufender Stumm-Timer beendet.
   (abweichend von der Spezifikation).
 
 ## Gerätetests (offen)
-- [ ] Alle drei Modi: Start, Ablauf, Zurücksetzen
-- [ ] 5-Minuten-Timer bei gesperrtem Bildschirm (Doze)
-- [ ] App aus der Übersicht wischen
-- [ ] Neustart während des Timers, auch mit Endzeit in der Ausschaltphase
-- [ ] Manuelle Änderung während des Timers bleibt
-- [ ] DND-Zugriff während des Timers entziehen
-- [ ] Android 17: `adb shell cmd audio set-enable-hardening throw`, dann `adb logcat | grep AudioHardening`.
-      Der Schalter verlangt auch bei targetSdk 36 das While-in-Use-Recht; Meldungen beim Ablauf
-      nach Neustart sind dann erwartbar. Danach wieder auf `disable` bzw. Gerät neu starten.
+- [ ] "Alles still" und "Nur Vibration": befristet, unbefristet, Zurücksetzen
+- [ ] Ablauf bei gesperrtem Bildschirm (Doze) und nach Neustart
+- [ ] Prioritäts-Chat kommt durch, andere nicht
+- [ ] Wecker bei gesperrtem Gerät, alle drei Weckarten
+- [ ] "Jede Nacht automatisch" über Nacht
 - [ ] Kachel, Widget und App-Shortcuts bei beendeter App
-- [ ] Nachtplan bei gesperrtem Bildschirm, auch nach Neustart
-- [ ] "Bis zum Wecker"
 
 ## Nicht enthalten
-Kalender-Sync, Geofencing, VIP-Ausnahmen.
+Kalender-Sync, Geofencing, VIP-Anrufer, eigene Personenliste in der App.
