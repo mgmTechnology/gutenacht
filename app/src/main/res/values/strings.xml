@@ -61,4 +61,7 @@
     <string name="faq_use_body">Modus wählen, Uhrzeit einstellen und „Stumm bis“ antippen. Für kurze Pausen eine der Dauern antippen.</string>
     <string name="mode_dnd_hint">Lautlos und Vibration ändern nur den Klingelmodus. „Nicht stören“ lässt nur Wecker und Prioritäts-Chats durch, keine Anrufe.</string>
     <string name="setting_priority_chats">Prioritäts-Chats trotz „Nicht stören“ durchlassen</string>
+    <string name="setting_theme">Theme</string>
+    <string name="state_on">An</string>
+    <string name="state_off">Aus</string>
 </resources>

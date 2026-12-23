@@ -25,9 +25,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.lifecycleScope
 import de.gutenacht.R
+import de.gutenacht.data.model.AppTheme
 import de.gutenacht.system.RingService
 import de.gutenacht.ui.theme.GuteNachtTheme
-import de.gutenacht.ui.theme.Navy
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.Date
@@ -52,9 +52,9 @@ class RingActivity : ComponentActivity() {
         }
         val time = DateFormat.getTimeFormat(this).format(Date())
         setContent {
-            GuteNachtTheme(textLarge = false) {
+            GuteNachtTheme(textLarge = false, theme = AppTheme.NIGHT) {
                 Column(
-                    Modifier.fillMaxSize().background(Navy).padding(32.dp),
+                    Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(32.dp),
                     verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {

@@ -20,6 +20,9 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -40,18 +43,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardOptions
 import de.gutenacht.R
-import de.gutenacht.ui.theme.CardBlue
-import de.gutenacht.ui.theme.CardBorder
-import de.gutenacht.ui.theme.PillBorder
-import de.gutenacht.ui.theme.Secondary
 
 @Composable
-fun AppCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+fun AppCard(modifier: Modifier = Modifier, highlight: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = CardBlue),
-        border = BorderStroke(1.dp, CardBorder),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = if (highlight) {
+            BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+        } else {
+            BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        },
         content = content,
     )
 }
@@ -69,7 +72,7 @@ fun PillButton(
         modifier = modifier
             .heightIn(min = 60.dp)
             .clip(CircleShape)
-            .border(1.dp, PillBorder, CircleShape)
+            .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
             .combinedClickable(role = Role.Button, onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = 4.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -77,7 +80,7 @@ fun PillButton(
     ) {
         Text(label, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, maxLines = 1)
         if (hint != null) {
-            Text(hint, style = MaterialTheme.typography.labelSmall, color = Secondary, maxLines = 1)
+            Text(hint, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         }
     }
 }
@@ -100,7 +103,7 @@ fun FaqAccordion(icon: Int, title: String, body: String) {
             )
         }
         AnimatedVisibility(open) {
-            Text(body, color = Secondary, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp))
+            Text(body, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp))
         }
     }
 }
@@ -144,5 +147,20 @@ private fun NumberField(value: String, onChange: (String) -> Unit, label: String
 
 @Composable
 fun SectionTitle(text: String) {
-    Text(text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Secondary)
+    Text(text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+/** Schalter mit deutlich grauem Aus-Zustand, damit "an" und "aus" nicht verwechselt werden. */
+@Composable
+fun AppSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+    Switch(
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        colors = SwitchDefaults.colors(
+            uncheckedThumbColor = muted,
+            uncheckedTrackColor = Color.Transparent,
+            uncheckedBorderColor = muted,
+        ),
+    )
 }

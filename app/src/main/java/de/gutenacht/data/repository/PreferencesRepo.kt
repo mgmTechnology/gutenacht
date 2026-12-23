@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import de.gutenacht.data.model.AppTheme
 import de.gutenacht.data.model.MuteMode
 import de.gutenacht.data.model.NightPlan
 import de.gutenacht.data.model.Settings
@@ -45,6 +46,7 @@ class PreferencesRepo(private val context: Context) {
         val planAlarm = booleanPreferencesKey("plan_end_at_alarm")
         val extend = intPreferencesKey("extend_minutes")
         val until = intPreferencesKey("until_minute")
+        val theme = stringPreferencesKey("theme")
         val priorityChats = booleanPreferencesKey("priority_chats")
         val wakeEnabled = booleanPreferencesKey("wake_enabled")
         val wakeMinute = intPreferencesKey("wake_minute")
@@ -91,6 +93,7 @@ class PreferencesRepo(private val context: Context) {
             prefs[Keys.planAlarm] = s.plan.endAtAlarm
             prefs[Keys.extend] = s.extendMinutes
             prefs[Keys.until] = s.untilMinute
+            prefs[Keys.theme] = s.theme.name
             prefs[Keys.priorityChats] = s.priorityChats
             prefs[Keys.wakeEnabled] = s.wake.enabled
             prefs[Keys.wakeMinute] = s.wake.minute
@@ -120,6 +123,7 @@ class PreferencesRepo(private val context: Context) {
             notifyOnEnd = p[Keys.notifyOnEnd] ?: d.notifyOnEnd,
             extendMinutes = p[Keys.extend] ?: d.extendMinutes,
             untilMinute = p[Keys.until] ?: d.untilMinute,
+            theme = AppTheme.entries.firstOrNull { it.name == p[Keys.theme] } ?: d.theme,
             priorityChats = p[Keys.priorityChats] ?: d.priorityChats,
             wake = WakeSettings(
                 enabled = p[Keys.wakeEnabled] ?: d.wake.enabled,

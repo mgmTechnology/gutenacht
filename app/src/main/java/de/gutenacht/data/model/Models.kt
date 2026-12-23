@@ -35,9 +35,20 @@ data class WakeSettings(
     val vibrate: Boolean = true,
 )
 
+enum class AppTheme(val label: String) {
+    NIGHT("Nacht"),
+    MIDNIGHT("Midnight"),
+    IVORY("Ivory"),
+    BRITISH_RACING("British Racing"),
+    STEEL_ICE("Steel & Ice"),
+    CRIMSON_HERITAGE("Crimson Heritage"),
+    ARCTIC_BLUE("Arctic Blue"),
+}
+
 data class Settings(
     val mode: MuteMode = MuteMode.SILENT,
     val textLarge: Boolean = false,
+    val theme: AppTheme = AppTheme.NIGHT,
     val muteMedia: Boolean = false,
     /** Bei "Nicht stören" in Android priorisierte Chats durchlassen (ab Android 15). */
     val priorityChats: Boolean = true,

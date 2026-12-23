@@ -44,9 +44,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
-import de.gutenacht.ui.theme.CardBlue
-import de.gutenacht.ui.theme.CardBorder
-import de.gutenacht.ui.theme.PillBorder
 import de.gutenacht.R
 import de.gutenacht.data.model.MuteMode
 import de.gutenacht.data.model.Settings
@@ -54,8 +51,6 @@ import de.gutenacht.domain.TimerLogic
 import de.gutenacht.system.nextWakeAlarmMillis
 import de.gutenacht.ui.components.AppCard
 import de.gutenacht.ui.components.PillButton
-import de.gutenacht.ui.theme.Cyan
-import de.gutenacht.ui.theme.Secondary
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
@@ -84,7 +79,7 @@ fun MainScreen(state: UiState, actions: MainActions) {
             ActiveTimer(state, actions)
         } else {
             ModeSelector(state.settings.mode) { mode -> actions.updateSettings { it.copy(mode = mode) } }
-            Text(stringResource(R.string.mode_dnd_hint), style = MaterialTheme.typography.bodySmall, color = Secondary)
+            Text(stringResource(R.string.mode_dnd_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             TimerCard(state, actions)
         }
         WakeCard(state.settings.wake) { wake ->
@@ -104,7 +99,7 @@ private fun TopBar(actions: MainActions) {
             modifier = Modifier.weight(1f).padding(start = 8.dp),
         )
         IconButton(onClick = actions.openSettings) {
-            Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.settings), tint = Secondary)
+            Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.settings), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -119,7 +114,7 @@ private fun ActiveTimer(state: UiState, actions: MainActions) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(stringResource(R.string.status_until, until), style = MaterialTheme.typography.titleLarge, color = Cyan)
+            Text(stringResource(R.string.status_until, until), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
             Text(
                 TimerLogic.countdown(state.timer.endTimeMillis - state.now),
                 style = MaterialTheme.typography.displayMedium,
@@ -153,8 +148,8 @@ private fun ModeSelector(selected: MuteMode, onSelect: (MuteMode) -> Unit) {
                     .weight(1f)
                     .fillMaxHeight()
                     .clip(shape)
-                    .background(if (mode == selected) MaterialTheme.colorScheme.secondaryContainer else CardBlue)
-                    .border(1.dp, if (mode == selected) Cyan else CardBorder, shape)
+                    .background(if (mode == selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface)
+                    .border(1.dp, if (mode == selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant, shape)
                     .selectable(selected = mode == selected, role = Role.RadioButton) { onSelect(mode) }
                     .padding(horizontal = 4.dp, vertical = 10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -208,7 +203,7 @@ private fun TimerCard(state: UiState, actions: MainActions) {
                 Text(stringResource(R.string.status_until, label), style = MaterialTheme.typography.titleLarge)
             }
             NextAlarmButton(state, actions.startUntil)
-            Text(stringResource(R.string.or_for), color = Secondary)
+            Text(stringResource(R.string.or_for), color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(30, 60, 120, 240).forEach { minutes ->
                     PillButton(
@@ -250,7 +245,7 @@ private fun NextAlarmButton(state: UiState, onPick: (Long) -> Unit) {
     OutlinedButton(
         onClick = { onPick(alarm) },
         modifier = Modifier.fillMaxWidth(),
-        border = BorderStroke(1.dp, PillBorder),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
     ) {
         Text(stringResource(R.string.until_alarm, DateFormat.getTimeFormat(context).format(Date(alarm))))
     }

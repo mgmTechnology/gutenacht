@@ -17,7 +17,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
+import de.gutenacht.ui.components.AppSwitch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -32,13 +32,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import de.gutenacht.R
 import de.gutenacht.data.model.WakeSettings
 import de.gutenacht.system.RingService
 import de.gutenacht.ui.components.AppCard
-import de.gutenacht.ui.theme.Cyan
-import de.gutenacht.ui.theme.Secondary
 import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -54,17 +53,25 @@ fun WakeCard(wake: WakeSettings, onChange: (WakeSettings) -> Unit) {
     val time = LocalTime.of(wake.minute / 60, wake.minute % 60)
         .format(DateTimeFormatter.ofPattern(if (is24) "HH:mm" else "h:mm a"))
 
-    AppCard {
+    AppCard(highlight = wake.enabled) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(R.string.wake_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = Cyan,
-                    modifier = Modifier.weight(1f),
-                )
-                TextButton({ picking = true }) { Text(time, style = MaterialTheme.typography.headlineMedium) }
-                Switch(wake.enabled, { onChange(wake.copy(enabled = it)) })
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.wake_title), style = MaterialTheme.typography.titleLarge)
+                    Text(
+                        stringResource(if (wake.enabled) R.string.state_on else R.string.state_off),
+                        fontWeight = FontWeight.Bold,
+                        color = if (wake.enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                TextButton({ picking = true }) {
+                    Text(
+                        time,
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = if (wake.enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
+                    )
+                }
+                AppSwitch(wake.enabled, { onChange(wake.copy(enabled = it)) })
             }
             if (!wake.enabled) return@Column
 
@@ -80,7 +87,7 @@ fun WakeCard(wake: WakeSettings, onChange: (WakeSettings) -> Unit) {
                     )
                 }
             }
-            if (wake.days.isEmpty()) Text(stringResource(R.string.wake_once), color = Secondary)
+            if (wake.days.isEmpty()) Text(stringResource(R.string.wake_once), color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(stringResource(R.string.wake_snooze), Modifier.weight(1f))
                 listOf(5, 10, 15).forEach { minutes ->
@@ -93,7 +100,7 @@ fun WakeCard(wake: WakeSettings, onChange: (WakeSettings) -> Unit) {
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.mode_vibrate), Modifier.weight(1f))
-                Switch(wake.vibrate, { onChange(wake.copy(vibrate = it)) })
+                AppSwitch(wake.vibrate, { onChange(wake.copy(vibrate = it)) })
             }
             TextButton({ RingService.ring(context, test = true) }) { Text(stringResource(R.string.wake_test)) }
 

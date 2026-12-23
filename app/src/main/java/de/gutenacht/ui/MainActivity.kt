@@ -7,6 +7,8 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import androidx.compose.runtime.LaunchedEffect
+import androidx.core.view.WindowCompat
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -29,7 +31,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.gutenacht.R
@@ -39,8 +40,7 @@ import de.gutenacht.ui.main.MainViewModel
 import de.gutenacht.ui.main.Problem
 import de.gutenacht.ui.settings.SettingsScreen
 import de.gutenacht.ui.theme.GuteNachtTheme
-import de.gutenacht.ui.theme.Navy
-import de.gutenacht.ui.theme.NavyTop
+import de.gutenacht.ui.theme.paletteFor
 
 class MainActivity : ComponentActivity() {
     private val viewModel by viewModels<MainViewModel>()
@@ -61,11 +61,19 @@ class MainActivity : ComponentActivity() {
             val problem by viewModel.problem.collectAsStateWithLifecycle()
             var showSettings by rememberSaveable { mutableStateOf(false) }
 
-            GuteNachtTheme(state.settings.textLarge) {
-                CompositionLocalProvider(LocalContentColor provides Color.White) {
+            val palette = paletteFor(state.settings.theme)
+            LaunchedEffect(palette.dark) {
+                // Helle Themes brauchen dunkle Symbole in Status- und Navigationsleiste.
+                WindowCompat.getInsetsController(window, window.decorView).run {
+                    isAppearanceLightStatusBars = !palette.dark
+                    isAppearanceLightNavigationBars = !palette.dark
+                }
+            }
+            GuteNachtTheme(state.settings.textLarge, state.settings.theme) {
+                CompositionLocalProvider(LocalContentColor provides palette.scheme.onBackground) {
                     Box(
                         Modifier.fillMaxSize()
-                            .background(Brush.verticalGradient(listOf(NavyTop, Navy)))
+                            .background(Brush.verticalGradient(listOf(palette.top, palette.scheme.background)))
                             .safeDrawingPadding(),
                     ) {
                         if (showSettings) {
