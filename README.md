@@ -1,18 +1,20 @@
 # Gute Nacht
 
 Zeitgesteuertes Stummschalten (Lautlos, Vibration, Nicht stören) mit automatischem Zurücksetzen.
-minSdk 26, targetSdk 36, compileSdk 37.1, Kotlin, Compose, MVVM ohne DI-Framework.
+minSdk 26, targetSdk 36, compileSdk 37, Kotlin, Compose, MVVM ohne DI-Framework.
 
 **Stand:** Die reine Kotlin-Logik (`domain/TimerLogic.kt`) ist getestet. Der Android-Build und die
 Gerätetests stehen aus.
 
 ## Bauen
-1. Projekt in einer aktuellen Android Studio Version öffnen, SDK Platform 37.1 installieren.
+Per Doppelklick auf `build.cmd` (Log: `logs/build.log`) oder von Hand:
+
+1. Projekt in einer aktuellen Android Studio Version öffnen, SDK Platform 37 installieren.
 2. `./gradlew testDebugUnitTest lintDebug assembleDebug`
 3. APK: `app/build/outputs/apk/debug/app-debug.apk`
 
-Die Versionsnummern (AGP 9.5.3, Gradle 9.9.4, Compose BOM 2026.12.00) entsprechen dem Stand
-Dezember 2026. Meldet der erste Sync eine Inkompatibilität, den AGP Upgrade Assistant nutzen.
+Die Versionsnummern (AGP 9.4.0, Gradle 9.6.0, Compose BOM 2026.08.00) entsprechen denen, mit denen
+auf dem Entwicklungsrechner bereits gebaut wird. Meldet der erste Sync eine Inkompatibilität, den AGP Upgrade Assistant nutzen.
 
 ## Ablauf
 
