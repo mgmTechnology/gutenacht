@@ -39,6 +39,8 @@ data class Settings(
     val mode: MuteMode = MuteMode.SILENT,
     val textLarge: Boolean = false,
     val muteMedia: Boolean = false,
+    /** Bei "Nicht stören" in Android priorisierte Chats durchlassen (ab Android 15). */
+    val priorityChats: Boolean = true,
     /** Zuletzt gewählte Uhrzeit für "Stumm bis", Minuten ab Mitternacht. */
     val untilMinute: Int = 6 * 60 + 30,
     val widgetPresets: List<Int> = listOf(30, 60, 120),

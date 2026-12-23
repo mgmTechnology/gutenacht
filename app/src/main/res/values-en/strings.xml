@@ -59,5 +59,6 @@
     <string name="or_for">or mute for</string>
     <string name="setting_large_text">Large text</string>
     <string name="faq_use_body">Choose a mode, set the time and tap “Muted until”. For short breaks tap a duration.</string>
-    <string name="mode_dnd_hint">Silent and vibrate only change the ringer. Do not disturb lets only alarms through, no calls.</string>
+    <string name="mode_dnd_hint">Silent and vibrate only change the ringer. Do not disturb lets only alarms and priority chats through, no calls.</string>
+    <string name="setting_priority_chats">Let priority chats through Do not disturb</string>
 </resources>

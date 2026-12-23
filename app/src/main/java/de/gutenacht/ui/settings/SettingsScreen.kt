@@ -54,6 +54,12 @@ fun SettingsScreen(
                 Switch(settings.textLarge, { checked -> onChange { it.copy(textLarge = checked) } })
             }
         }
+        AppCard {
+            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.setting_priority_chats), Modifier.weight(1f))
+                Switch(settings.priorityChats, { checked -> onChange { it.copy(priorityChats = checked) } })
+            }
+        }
         NightPlanCard(settings.plan) { plan -> onChange { it.copy(plan = plan) } }
         AppCard {
             Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {

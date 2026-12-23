@@ -49,7 +49,7 @@ class TimerController(
                 audio.restore(TimerLogic.restorePlan(current, old.previous, old.applied))
             }
             val selected = mode ?: settings.mode
-            audio.apply(selected, settings.muteMedia)
+            audio.apply(selected, settings.muteMedia, settings.priorityChats)
             current = audio.snapshot()
             repo.saveTimer(TimerState(true, endTimeMillis, selected, baseline, current, fromPlan))
         } catch (e: SecurityException) {

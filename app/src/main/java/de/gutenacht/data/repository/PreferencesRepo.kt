@@ -45,6 +45,7 @@ class PreferencesRepo(private val context: Context) {
         val planAlarm = booleanPreferencesKey("plan_end_at_alarm")
         val extend = intPreferencesKey("extend_minutes")
         val until = intPreferencesKey("until_minute")
+        val priorityChats = booleanPreferencesKey("priority_chats")
         val wakeEnabled = booleanPreferencesKey("wake_enabled")
         val wakeMinute = intPreferencesKey("wake_minute")
         val wakeDays = stringPreferencesKey("wake_days")
@@ -90,6 +91,7 @@ class PreferencesRepo(private val context: Context) {
             prefs[Keys.planAlarm] = s.plan.endAtAlarm
             prefs[Keys.extend] = s.extendMinutes
             prefs[Keys.until] = s.untilMinute
+            prefs[Keys.priorityChats] = s.priorityChats
             prefs[Keys.wakeEnabled] = s.wake.enabled
             prefs[Keys.wakeMinute] = s.wake.minute
             prefs[Keys.wakeDays] = s.wake.days.joinToString(",")
@@ -118,6 +120,7 @@ class PreferencesRepo(private val context: Context) {
             notifyOnEnd = p[Keys.notifyOnEnd] ?: d.notifyOnEnd,
             extendMinutes = p[Keys.extend] ?: d.extendMinutes,
             untilMinute = p[Keys.until] ?: d.untilMinute,
+            priorityChats = p[Keys.priorityChats] ?: d.priorityChats,
             wake = WakeSettings(
                 enabled = p[Keys.wakeEnabled] ?: d.wake.enabled,
                 minute = p[Keys.wakeMinute] ?: d.wake.minute,
