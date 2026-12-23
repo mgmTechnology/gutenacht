@@ -64,10 +64,10 @@
     <string name="state_on">On</string>
     <string name="state_off">Off</string>
     <string name="intro_title">How Gute Nacht works</string>
-    <string name="intro_body">1. Choose how quiet the phone should be.\n2. Set the time and tap “Muted until”, or pick a short duration.\n3. The app then restores the sound by itself.\n\nBelow you can also set an alarm. The gear opens night schedule and settings.</string>
+    <string name="intro_body">1. Choose how quiet the phone should be.\n2. Set the time and tap “Muted until”, or pick a short duration.\n3. The app then restores the sound by itself.\n\nThe alarm has its own tab. The gear opens night schedule and settings.</string>
     <string name="intro_ok">Got it</string>
     <string name="hint_until">Change the time with −15/+15 or by tapping it. Sound then returns by itself.</string>
-    <string name="hint_wake">The app’s own alarm. When it rings it also ends a running mute timer.</string>
+    <string name="hint_wake">The alarm rings at the set time, whether the phone is muted or not.</string>
     <string name="hint_priority_chats">For Do not disturb. To mark a chat: long-press its notification and choose “Priority”.</string>
     <string name="hint_media">Mutes music and videos too. The previous volume is restored afterwards.</string>
     <string name="hint_notify_end">Shows a notification once the timer has restored the sound.</string>
@@ -94,4 +94,7 @@
     <string name="mode_dnd_sub">No sound, no vibration. Only the alarm rings.</string>
     <string name="mode_dnd_sub_priority">No sound, no vibration. Except alarms and priority chats.</string>
     <string name="mode_vibrate_sub">No ringtone, the phone buzzes for calls and messages.</string>
+    <string name="tab_quiet">Quiet</string>
+    <string name="tab_wake_on">Alarm (%1$s)</string>
+    <string name="tab_wake_off">Alarm (off)</string>
 </resources>

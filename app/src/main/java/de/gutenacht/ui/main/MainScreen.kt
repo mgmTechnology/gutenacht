@@ -1,5 +1,11 @@
 package de.gutenacht.ui.main
 
+import androidx.compose.runtime.mutableIntStateOf
+import java.util.Calendar
+import de.gutenacht.data.model.WakeSettings
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.TabRow
+import androidx.compose.material3.Tab
 import android.app.NotificationManager
 import android.media.AudioManager
 import android.text.format.DateFormat
@@ -75,25 +81,30 @@ fun MainScreen(state: UiState, actions: MainActions) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         TopBar(actions)
-        CurrentSound(state.now)
+        var tab by rememberSaveable { mutableIntStateOf(0) }
+        SectionTabs(tab, state.settings.wake) { tab = it }
         if (!state.settings.introSeen) {
             IntroCard { actions.updateSettings { it.copy(introSeen = true) } }
         }
-        if (state.timer.isActive) {
-            // Während ein Timer läuft, zählen nur Restzeit, Verlängern und Beenden.
-            ActiveTimer(state, actions)
-        } else {
-            Text(stringResource(R.string.mode_question), style = MaterialTheme.typography.titleSmall)
-            ModeSelector(state.settings) { mode -> actions.updateSettings { it.copy(mode = mode) } }
-            TimerCard(state, actions)
-            OutlinedButton(onClick = actions.makeNormal, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.action_stop), style = MaterialTheme.typography.titleMedium)
+        if (tab == 0) {
+            CurrentSound(state.now)
+            if (state.timer.isActive) {
+                // Während ein Timer läuft, zählen nur Restzeit, Verlängern und Beenden.
+                ActiveTimer(state, actions)
+            } else {
+                Text(stringResource(R.string.mode_question), style = MaterialTheme.typography.titleSmall)
+                ModeSelector(state.settings) { mode -> actions.updateSettings { it.copy(mode = mode) } }
+                TimerCard(state, actions)
+                OutlinedButton(onClick = actions.makeNormal, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                    Text(stringResource(R.string.action_stop), style = MaterialTheme.typography.titleMedium)
+                }
+                Hint(stringResource(R.string.hint_normal))
             }
-            Hint(stringResource(R.string.hint_normal))
-        }
-        WakeCard(state.settings.wake) { wake ->
-            if (wake.enabled) actions.requestNotifications()
-            actions.updateSettings { it.copy(wake = wake) }
+        } else {
+            WakeCard(state.settings.wake) { wake ->
+                if (wake.enabled) actions.requestNotifications()
+                actions.updateSettings { it.copy(wake = wake) }
+            }
         }
     }
 }
@@ -131,6 +142,37 @@ private fun CurrentSound(now: Long) {
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth(),
     )
+}
+
+/** Trennt die zwei unabhängigen Funktionen: Ton-Einstellung und Wecker. */
+@Composable
+private fun SectionTabs(selected: Int, wake: WakeSettings, onSelect: (Int) -> Unit) {
+    val time = DateFormat.getTimeFormat(LocalContext.current).format(
+        Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, wake.minute / 60)
+            set(Calendar.MINUTE, wake.minute % 60)
+        }.time,
+    )
+    val wakeLabel = if (wake.enabled) {
+        stringResource(R.string.tab_wake_on, time)
+    } else {
+        stringResource(R.string.tab_wake_off)
+    }
+    TabRow(selectedTabIndex = selected, containerColor = Color.Transparent) {
+        listOf(
+            R.drawable.ic_bell_off to stringResource(R.string.tab_quiet),
+            R.drawable.ic_clock to wakeLabel,
+        ).forEachIndexed { index, (icon, label) ->
+            Tab(
+                selected = selected == index,
+                onClick = { onSelect(index) },
+                selectedContentColor = MaterialTheme.colorScheme.primary,
+                unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                icon = { Icon(painterResource(icon), contentDescription = null, Modifier.size(24.dp)) },
+                text = { Text(label, style = MaterialTheme.typography.titleSmall) },
+            )
+        }
+    }
 }
 
 @Composable
