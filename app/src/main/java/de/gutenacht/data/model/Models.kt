@@ -48,6 +48,7 @@ enum class AppTheme(val label: String) {
 data class Settings(
     val mode: MuteMode = MuteMode.SILENT,
     val textLarge: Boolean = false,
+    val introSeen: Boolean = false,
     val theme: AppTheme = AppTheme.NIGHT,
     val muteMedia: Boolean = false,
     /** Bei "Nicht stören" in Android priorisierte Chats durchlassen (ab Android 15). */

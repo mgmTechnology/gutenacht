@@ -18,6 +18,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import de.gutenacht.ui.components.AppSwitch
+import de.gutenacht.ui.components.Hint
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -73,6 +74,7 @@ fun WakeCard(wake: WakeSettings, onChange: (WakeSettings) -> Unit) {
                 }
                 AppSwitch(wake.enabled, { onChange(wake.copy(enabled = it)) })
             }
+            Hint(stringResource(R.string.hint_wake))
             if (!wake.enabled) return@Column
 
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {

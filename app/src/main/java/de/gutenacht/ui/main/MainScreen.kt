@@ -50,6 +50,7 @@ import de.gutenacht.data.model.Settings
 import de.gutenacht.domain.TimerLogic
 import de.gutenacht.system.nextWakeAlarmMillis
 import de.gutenacht.ui.components.AppCard
+import de.gutenacht.ui.components.Hint
 import de.gutenacht.ui.components.PillButton
 import java.time.Instant
 import java.time.LocalTime
@@ -74,17 +75,40 @@ fun MainScreen(state: UiState, actions: MainActions) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         TopBar(actions)
+        if (!state.settings.introSeen) {
+            IntroCard { actions.updateSettings { it.copy(introSeen = true) } }
+        }
         if (state.timer.isActive) {
             // Während ein Timer läuft, zählen nur Restzeit, Verlängern und Beenden.
             ActiveTimer(state, actions)
         } else {
             ModeSelector(state.settings.mode) { mode -> actions.updateSettings { it.copy(mode = mode) } }
-            Text(stringResource(R.string.mode_dnd_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Hint(
+                stringResource(
+                    when (state.settings.mode) {
+                        MuteMode.SILENT -> R.string.hint_silent
+                        MuteMode.VIBRATE -> R.string.hint_vibrate
+                        MuteMode.DND -> if (state.settings.priorityChats) R.string.hint_dnd_priority else R.string.hint_dnd
+                    },
+                ),
+            )
             TimerCard(state, actions)
         }
         WakeCard(state.settings.wake) { wake ->
             if (wake.enabled) actions.requestNotifications()
             actions.updateSettings { it.copy(wake = wake) }
+        }
+    }
+}
+
+/** Kurze Einführung beim ersten Start. */
+@Composable
+private fun IntroCard(onClose: () -> Unit) {
+    AppCard(highlight = true) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.intro_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.intro_body))
+            TextButton(onClick = onClose) { Text(stringResource(R.string.intro_ok)) }
         }
     }
 }
@@ -189,6 +213,7 @@ private fun TimerCard(state: UiState, actions: MainActions) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            Hint(stringResource(R.string.hint_until))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 OutlinedButton(onClick = { setMinute(minute - 15) }) { Text("−15") }
                 TextButton(onClick = { showPicker = true }, modifier = Modifier.weight(1f)) {

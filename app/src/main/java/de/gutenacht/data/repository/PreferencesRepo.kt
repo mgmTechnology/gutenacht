@@ -47,6 +47,7 @@ class PreferencesRepo(private val context: Context) {
         val extend = intPreferencesKey("extend_minutes")
         val until = intPreferencesKey("until_minute")
         val theme = stringPreferencesKey("theme")
+        val introSeen = booleanPreferencesKey("intro_seen")
         val priorityChats = booleanPreferencesKey("priority_chats")
         val wakeEnabled = booleanPreferencesKey("wake_enabled")
         val wakeMinute = intPreferencesKey("wake_minute")
@@ -94,6 +95,7 @@ class PreferencesRepo(private val context: Context) {
             prefs[Keys.extend] = s.extendMinutes
             prefs[Keys.until] = s.untilMinute
             prefs[Keys.theme] = s.theme.name
+            prefs[Keys.introSeen] = s.introSeen
             prefs[Keys.priorityChats] = s.priorityChats
             prefs[Keys.wakeEnabled] = s.wake.enabled
             prefs[Keys.wakeMinute] = s.wake.minute
@@ -123,6 +125,7 @@ class PreferencesRepo(private val context: Context) {
             notifyOnEnd = p[Keys.notifyOnEnd] ?: d.notifyOnEnd,
             extendMinutes = p[Keys.extend] ?: d.extendMinutes,
             untilMinute = p[Keys.until] ?: d.untilMinute,
+            introSeen = p[Keys.introSeen] ?: d.introSeen,
             theme = AppTheme.entries.firstOrNull { it.name == p[Keys.theme] } ?: d.theme,
             priorityChats = p[Keys.priorityChats] ?: d.priorityChats,
             wake = WakeSettings(

@@ -14,7 +14,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import de.gutenacht.ui.components.AppSwitch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -33,6 +32,8 @@ import de.gutenacht.domain.TimerLogic
 import de.gutenacht.ui.components.AppCard
 import de.gutenacht.ui.components.DurationDialog
 import de.gutenacht.ui.components.FaqAccordion
+import de.gutenacht.ui.components.Hint
+import de.gutenacht.ui.components.SwitchRow
 import de.gutenacht.ui.components.SectionTitle
 import de.gutenacht.ui.theme.paletteFor
 
@@ -54,20 +55,74 @@ fun SettingsScreen(
             TextButton(onClick = onBack) { Text(stringResource(R.string.back)) }
             Text(stringResource(R.string.settings), style = MaterialTheme.typography.headlineSmall)
         }
+        Text(stringResource(R.string.group_timer), style = MaterialTheme.typography.titleMedium)
         AppCard {
-            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.setting_large_text), Modifier.weight(1f))
-                AppSwitch(settings.textLarge, { checked -> onChange { it.copy(textLarge = checked) } })
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                SwitchRow(
+                    stringResource(R.string.setting_priority_chats),
+                    stringResource(R.string.hint_priority_chats),
+                    settings.priorityChats,
+                ) { checked -> onChange { it.copy(priorityChats = checked) } }
+                SwitchRow(
+                    stringResource(R.string.setting_media),
+                    stringResource(R.string.hint_media),
+                    settings.muteMedia,
+                ) { checked -> onChange { it.copy(muteMedia = checked) } }
+                SwitchRow(
+                    stringResource(R.string.setting_notify_end),
+                    stringResource(R.string.hint_notify_end),
+                    settings.notifyOnEnd,
+                ) { checked -> onChange { it.copy(notifyOnEnd = checked) } }
+                SectionTitle(stringResource(R.string.setting_extend))
+                Hint(stringResource(R.string.hint_extend))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(5, 15, 30).forEach { minutes ->
+                        FilterChip(
+                            selected = settings.extendMinutes == minutes,
+                            onClick = { onChange { it.copy(extendMinutes = minutes) } },
+                            label = { Text(TimerLogic.durationLabel(minutes)) },
+                        )
+                    }
+                }
             }
         }
+        Text(stringResource(R.string.group_night), style = MaterialTheme.typography.titleMedium)
+        NightPlanCard(settings.plan) { plan -> onChange { it.copy(plan = plan) } }
+        Text(stringResource(R.string.group_quick), style = MaterialTheme.typography.titleMedium)
         AppCard {
-            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.setting_priority_chats), Modifier.weight(1f))
-                AppSwitch(settings.priorityChats, { checked -> onChange { it.copy(priorityChats = checked) } })
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                SectionTitle(stringResource(R.string.setting_tile))
+                Hint(stringResource(R.string.hint_tile))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(30, 60).forEach { minutes ->
+                        FilterChip(
+                            selected = settings.tileMinutes == minutes,
+                            onClick = { onChange { it.copy(tileMinutes = minutes) } },
+                            label = { Text(TimerLogic.durationLabel(minutes)) },
+                        )
+                    }
+                }
+                SectionTitle(stringResource(R.string.setting_widget))
+                Hint(stringResource(R.string.hint_widget))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    settings.widgetPresets.forEachIndexed { index, minutes ->
+                        FilterChip(
+                            selected = false,
+                            onClick = { editWidget = index },
+                            label = { Text(TimerLogic.durationLabel(minutes)) },
+                        )
+                    }
+                }
             }
         }
+        Text(stringResource(R.string.group_look), style = MaterialTheme.typography.titleMedium)
         AppCard {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                SwitchRow(
+                    stringResource(R.string.setting_large_text),
+                    stringResource(R.string.hint_large_text),
+                    settings.textLarge,
+                ) { checked -> onChange { it.copy(textLarge = checked) } }
                 SectionTitle(stringResource(R.string.setting_theme))
                 AppTheme.entries.chunked(2).forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -90,53 +145,7 @@ fun SettingsScreen(
                 }
             }
         }
-        NightPlanCard(settings.plan) { plan -> onChange { it.copy(plan = plan) } }
-        AppCard {
-            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.setting_notify_end), Modifier.weight(1f))
-                AppSwitch(settings.notifyOnEnd, { checked -> onChange { it.copy(notifyOnEnd = checked) } })
-            }
-        }
-        AppCard {
-            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.setting_media), Modifier.weight(1f))
-                AppSwitch(settings.muteMedia, { checked -> onChange { it.copy(muteMedia = checked) } })
-            }
-        }
-        AppCard {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SectionTitle(stringResource(R.string.setting_extend))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(5, 15, 30).forEach { minutes ->
-                        FilterChip(
-                            selected = settings.extendMinutes == minutes,
-                            onClick = { onChange { it.copy(extendMinutes = minutes) } },
-                            label = { Text(TimerLogic.durationLabel(minutes)) },
-                        )
-                    }
-                }
-                SectionTitle(stringResource(R.string.setting_tile))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(30, 60).forEach { minutes ->
-                        FilterChip(
-                            selected = settings.tileMinutes == minutes,
-                            onClick = { onChange { it.copy(tileMinutes = minutes) } },
-                            label = { Text(TimerLogic.durationLabel(minutes)) },
-                        )
-                    }
-                }
-                SectionTitle(stringResource(R.string.setting_widget))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    settings.widgetPresets.forEachIndexed { index, minutes ->
-                        FilterChip(
-                            selected = false,
-                            onClick = { editWidget = index },
-                            label = { Text(TimerLogic.durationLabel(minutes)) },
-                        )
-                    }
-                }
-            }
-        }
+        Text(stringResource(R.string.group_help), style = MaterialTheme.typography.titleMedium)
         AppCard {
             Column(Modifier.padding(16.dp)) {
                 Text(stringResource(R.string.setting_battery), color = MaterialTheme.colorScheme.onSurfaceVariant)

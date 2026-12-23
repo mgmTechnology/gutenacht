@@ -164,3 +164,21 @@ fun AppSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
         ),
     )
 }
+
+/** Erklärender Text unter einer Option. */
+@Composable
+fun Hint(text: String) {
+    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+/** Option mit Titel, Erklärung und Schalter. */
+@Composable
+fun SwitchRow(title: String, hint: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            Hint(hint)
+        }
+        AppSwitch(checked, onChange)
+    }
+}

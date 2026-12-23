@@ -11,7 +11,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedButton
-import de.gutenacht.ui.components.AppSwitch
+import de.gutenacht.ui.components.SwitchRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -47,9 +47,8 @@ fun NightPlanCard(plan: NightPlan, onChange: (NightPlan) -> Unit) {
 
     AppCard {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.plan_title), Modifier.weight(1f))
-                AppSwitch(plan.enabled, { onChange(plan.copy(enabled = it)) })
+            SwitchRow(stringResource(R.string.plan_title), stringResource(R.string.hint_plan), plan.enabled) {
+                onChange(plan.copy(enabled = it))
             }
             if (plan.enabled) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -60,10 +59,11 @@ fun NightPlanCard(plan: NightPlan, onChange: (NightPlan) -> Unit) {
                         Text(stringResource(R.string.plan_to, label(plan.endMinute)))
                     }
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.plan_end_at_alarm), Modifier.weight(1f))
-                    AppSwitch(plan.endAtAlarm, { onChange(plan.copy(endAtAlarm = it)) })
-                }
+                SwitchRow(
+                    stringResource(R.string.plan_end_at_alarm),
+                    stringResource(R.string.hint_end_at_alarm),
+                    plan.endAtAlarm,
+                ) { onChange(plan.copy(endAtAlarm = it)) }
                 SectionTitle(stringResource(R.string.plan_days))
                 Row(
                     Modifier.horizontalScroll(rememberScrollState()),
