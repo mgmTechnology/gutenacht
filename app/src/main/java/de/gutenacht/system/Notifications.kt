@@ -15,12 +15,10 @@ import java.util.Date
 object Notifications {
     const val CHANNEL = "timer"
     const val CHANNEL_EVENTS = "events"
-    const val CHANNEL_ALARM = "alarm"
     const val ID_TIMER = 1
     const val ID_RING = 4
     private const val ID_ERROR = 2
     private const val ID_ENDED = 3
-    private const val ID_MISSED = 5
 
     /** Countdown zählt das System selbst, keine sekündlichen Updates nötig. */
     fun timer(context: Context, state: TimerState?, extendMinutes: Int = 15): Notification {
@@ -59,14 +57,6 @@ object Notifications {
         ID_ENDED,
         base(context, CHANNEL_EVENTS)
             .setContentTitle(context.getString(R.string.ended_title))
-            .setAutoCancel(true)
-            .build(),
-    )
-
-    fun showMissedAlarm(context: Context) = manager(context).notify(
-        ID_MISSED,
-        base(context, CHANNEL_EVENTS)
-            .setContentTitle(context.getString(R.string.wake_missed))
             .setAutoCancel(true)
             .build(),
     )

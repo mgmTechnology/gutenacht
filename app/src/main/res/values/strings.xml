@@ -48,14 +48,6 @@
     <string name="shortcut_480">8 h stumm</string>
     <string name="setting_extend">Schritt beim Verlängern</string>
     <string name="plan_end_at_alarm">Mit dem Wecker enden</string>
-    <string name="wake_title">Wecker</string>
-    <string name="wake_snooze">Schlummern</string>
-    <string name="wake_off">Aus</string>
-    <string name="wake_missed">Wecker verpasst</string>
-    <string name="wake_once">Einmalig, da kein Tag gewählt ist</string>
-    <string name="wake_test">Jetzt testen</string>
-    <string name="wake_volume_zero">Weckerlautstärke steht auf 0</string>
-    <string name="wake_allow_fullscreen">Vollbild beim Klingeln erlauben</string>
     <string name="setting_large_text">Große Schrift</string>
     <string name="faq_use_body">Modus wählen, Uhrzeit einstellen und „Stumm bis“ antippen. Für kurze Pausen eine der Dauern antippen.</string>
     <string name="setting_priority_chats">Prioritäts-Chats trotz „Nicht stören“ durchlassen</string>
@@ -63,9 +55,8 @@
     <string name="state_on">An</string>
     <string name="state_off">Aus</string>
     <string name="intro_title">So funktioniert Gute Nacht</string>
-    <string name="intro_body">Stummschalten: wählen, wie still und wie lange, dann starten. Der Ton kommt von selbst zurück.\n\nWecker: eigener Reiter.\n\nDarunter richtest du „Jede Nacht automatisch“ ein.</string>
+    <string name="intro_body">Stummschalten: wählen, wie still und wie lange, dann starten. Der Ton kommt von selbst zurück.\n\nDarunter richtest du „Jede Nacht automatisch“ ein.</string>
     <string name="intro_ok">Verstanden</string>
-    <string name="hint_wake">Der Wecker klingelt zur eingestellten Zeit, auch wenn das Handy stumm ist.</string>
     <string name="hint_priority_chats">Gilt für „Nicht stören“. Chat so markieren: Benachrichtigung lange drücken und „Priorität“ wählen.</string>
     <string name="hint_media">Auch Musik und Videos werden stumm. Danach gilt wieder die alte Lautstärke.</string>
     <string name="hint_notify_end">Zeigt eine Mitteilung, sobald der Timer den Ton zurückgestellt hat.</string>
@@ -90,9 +81,6 @@
     <string name="mode_dnd_sub">Kein Ton, keine Vibration. Nur der Wecker klingelt.</string>
     <string name="mode_dnd_sub_priority">Kein Ton, keine Vibration. Ausnahme: Wecker und Prioritäts-Chats.</string>
     <string name="mode_vibrate_sub">Kein Klingelton, das Handy brummt bei Anrufen und Nachrichten.</string>
-    <string name="tab_quiet">Stummschalten</string>
-    <string name="tab_wake_on">Wecker (%1$s)</string>
-    <string name="tab_wake_off">Wecker (aus)</string>
     <string name="timer_title">Stummschalten</string>
     <string name="step_how">1. Wie still?</string>
     <string name="step_duration">2. Wie lange?</string>
@@ -105,9 +93,4 @@
     <string name="unlimited">Unbefristet</string>
     <string name="unlimited_sub">Bleibt still, bis du es selbst beendest.</string>
     <string name="start_button_open">%1$s starten (unbefristet)</string>
-    <string name="wake_how">Wie soll er wecken?</string>
-    <string name="wake_sound_vibrate">Ton und Vibration</string>
-    <string name="wake_sound_only">Nur Ton</string>
-    <string name="wake_vibrate_only">Nur Vibration</string>
-    <string name="wake_vibrate_warning">Ohne Ton kannst du leicht weiterschlafen. Teste es, bevor du dich darauf verlässt.</string>
 </resources>

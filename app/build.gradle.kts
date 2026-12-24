@@ -15,8 +15,8 @@ android {
         // Bewusst 36: ab targetSdk 37 verlangt Android 17 für Audio-Änderungen im
         // Hintergrund einen FGS mit While-in-Use-Recht. Vor Anheben neu entwerfen.
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.0.1"
     }
 
     buildTypes {

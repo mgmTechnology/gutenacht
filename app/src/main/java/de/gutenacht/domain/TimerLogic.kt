@@ -71,11 +71,6 @@ object TimerLogic {
     fun planRecheck(now: ZonedDateTime, end: ZonedDateTime): ZonedDateTime? =
         nextOccurrence(now, LocalTime.of(0, 5)).takeIf { it.isBefore(end) }
 
-    /** Nächstes Klingeln; ohne Wochentage einmalig zur nächsten passenden Uhrzeit. */
-    fun nextWake(now: ZonedDateTime, time: LocalTime, days: Set<DayOfWeek>): ZonedDateTime =
-        nextPlanStart(now, time, days) ?: nextOccurrence(now, time)
-
-
     fun durationLabel(minutes: Int): String = when {
         minutes < 60 -> "$minutes min"
         minutes % 60 == 0 -> "${minutes / 60} h"

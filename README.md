@@ -1,14 +1,13 @@
 # Gute Nacht
 
-Befristetes oder unbefristetes Stummschalten ("Alles still" oder "Nur Vibration") und ein davon
-unabhängiger Wecker. minSdk 26, targetSdk 36, compileSdk 37, Kotlin, Compose, MVVM ohne DI-Framework.
+Befristetes oder unbefristetes Stummschalten ("Alles still" oder "Nur Vibration"). Die App weckt nicht;
+dafür dient die Uhr-App des Handys. minSdk 26, targetSdk 36, compileSdk 37, Kotlin, Compose, MVVM ohne DI-Framework.
 
-**Stand 1.0.0:** Build, Unit-Tests und Lint laufen; Installation auf Redmi Note 17 (HyperOS).
+**Stand 1.0.1:** Build, Unit-Tests und Lint laufen; Installation auf Redmi Note 17 (HyperOS).
 Die Gerätetests unten sind noch offen.
 
 ## Bedienung
-- Reiter **Stummschalten:** wie still, befristet oder unbefristet, starten. Darunter "Jede Nacht automatisch".
-- Reiter **Wecker:** Zeit, Wochentage, Ton und/oder Vibration.
+- Startseite: wie still, befristet oder unbefristet, starten. Darunter "Jede Nacht automatisch".
 - **Alles wieder normal:** hebt Stummschaltungen auf, auch wenn das Gerät vorher schon stumm war.
   Von Hand im System eingeschaltetes "Nicht stören" kann die App nicht beenden.
 - "Alles still" lässt Wecker, Medien und (ab Android 15, abschaltbar) Prioritäts-Chats durch.
@@ -59,14 +58,7 @@ Liegt der Beginn in einer Zeit, in der das Gerät aus war, wird er nicht nachgeh
 `watch.cmd` starten und offen lassen: baut bei jedem neuen Commit im Ordner. Achtung: Dabei läuft
 der jeweils eingecheckte Build-Code ohne Rückfrage auf dem Rechner. Ende mit Strg+C.
 
-## Eigener Wecker
-Eine Weckzeit mit Wochentagen (ohne Tage: einmalig), Schlummern, Ton und/oder Vibration, ansteigende
-Lautstärke, Abbruch nach 10 Minuten. Ein Wecker mit Ton beendet ein laufendes Stummschalten.
-
-**Vor produktiver Nutzung am Gerät prüfen.** Grenzen:
-- Nach einem Neustart klingelt er erst wieder, wenn das Gerät einmal entsperrt wurde (kein Direct Boot).
-- Ein während des Schlummerns neu gestartetes Gerät verliert die Schlummerzeit.
-- HyperOS: "Autostart", "Auf dem Sperrbildschirm anzeigen" und "Pop-ups im Hintergrund" erlauben.
+**Vor produktiver Nutzung am Gerät prüfen.** HyperOS: "Autostart" für die App erlauben.
 
 ## Bekannte Grenzen
 - HyperOS: Der Kalender belegt bis Mitternacht den "nächsten Wecker" (00:00). Vorher sind
@@ -83,7 +75,6 @@ Lautstärke, Abbruch nach 10 Minuten. Ein Wecker mit Ton beendet ein laufendes S
 - [ ] "Alles still" und "Nur Vibration": befristet, unbefristet, Zurücksetzen
 - [ ] Ablauf bei gesperrtem Bildschirm (Doze) und nach Neustart
 - [ ] Prioritäts-Chat kommt durch, andere nicht
-- [ ] Wecker bei gesperrtem Gerät, alle drei Weckarten
 - [ ] "Jede Nacht automatisch" über Nacht
 - [ ] Kachel, Widget und App-Shortcuts bei beendeter App
 

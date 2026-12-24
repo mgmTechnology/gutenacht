@@ -1,11 +1,6 @@
 package de.gutenacht.ui.main
 
 import androidx.compose.runtime.mutableIntStateOf
-import java.util.Calendar
-import de.gutenacht.data.model.WakeSettings
-import androidx.compose.ui.graphics.Color
-import androidx.compose.material3.TabRow
-import androidx.compose.material3.Tab
 import android.app.NotificationManager
 import android.media.AudioManager
 import android.text.format.DateFormat
@@ -82,34 +77,25 @@ fun MainScreen(state: UiState, actions: MainActions) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         TopBar(actions)
-        var tab by rememberSaveable { mutableIntStateOf(0) }
-        SectionTabs(tab, state.settings.wake) { tab = it }
         if (!state.settings.introSeen) {
             IntroCard { actions.updateSettings { it.copy(introSeen = true) } }
         }
-        if (tab == 0) {
-            CurrentSound(state.now)
-            if (state.timer.isActive) {
-                // Während ein Timer läuft, zählen nur Restzeit, Verlängern und Beenden.
-                ActiveTimer(state, actions)
-            } else {
-                TimerCard(state, actions)
-                if (!isPhoneNormal(state.now)) {
-                    OutlinedButton(onClick = actions.makeNormal, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.action_stop))
-                    }
-                    Hint(stringResource(R.string.hint_normal))
-                }
-            }
-            NightPlanCard(state.settings.plan) { plan ->
-                if (plan.enabled) actions.requestNotifications()
-                actions.updateSettings { it.copy(plan = plan) }
-            }
+        CurrentSound(state.now)
+        if (state.timer.isActive) {
+            // Während ein Timer läuft, zählen nur Restzeit, Verlängern und Beenden.
+            ActiveTimer(state, actions)
         } else {
-            WakeCard(state.settings.wake) { wake ->
-                if (wake.enabled) actions.requestNotifications()
-                actions.updateSettings { it.copy(wake = wake) }
+            TimerCard(state, actions)
+            if (!isPhoneNormal(state.now)) {
+                OutlinedButton(onClick = actions.makeNormal, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.action_stop))
+                }
+                Hint(stringResource(R.string.hint_normal))
             }
+        }
+        NightPlanCard(state.settings.plan) { plan ->
+            if (plan.enabled) actions.requestNotifications()
+            actions.updateSettings { it.copy(plan = plan) }
         }
     }
 }
@@ -147,37 +133,6 @@ private fun CurrentSound(now: Long) {
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth(),
     )
-}
-
-/** Trennt die zwei unabhängigen Funktionen: Ton-Einstellung und Wecker. */
-@Composable
-private fun SectionTabs(selected: Int, wake: WakeSettings, onSelect: (Int) -> Unit) {
-    val time = DateFormat.getTimeFormat(LocalContext.current).format(
-        Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, wake.minute / 60)
-            set(Calendar.MINUTE, wake.minute % 60)
-        }.time,
-    )
-    val wakeLabel = if (wake.enabled) {
-        stringResource(R.string.tab_wake_on, time)
-    } else {
-        stringResource(R.string.tab_wake_off)
-    }
-    TabRow(selectedTabIndex = selected, containerColor = Color.Transparent) {
-        listOf(
-            R.drawable.ic_bell_off to stringResource(R.string.tab_quiet),
-            R.drawable.ic_clock to wakeLabel,
-        ).forEachIndexed { index, (icon, label) ->
-            Tab(
-                selected = selected == index,
-                onClick = { onSelect(index) },
-                selectedContentColor = MaterialTheme.colorScheme.primary,
-                unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                icon = { Icon(painterResource(icon), contentDescription = null, Modifier.size(24.dp)) },
-                text = { Text(label, style = MaterialTheme.typography.titleSmall) },
-            )
-        }
-    }
 }
 
 @Composable
@@ -406,7 +361,7 @@ private fun TimerCard(state: UiState, actions: MainActions) {
 @Composable
 private fun WakeTimeSuggestion(state: UiState, onPick: (Int) -> Unit) {
     val context = LocalContext.current
-    val alarm = context.nextWakeAlarmMillis(state.settings.wake) ?: return
+    val alarm = context.nextWakeAlarmMillis() ?: return
     if (alarm - state.now !in 60_000L..86_400_000L) return
     val local = Instant.ofEpochMilli(alarm).atZone(ZoneId.systemDefault()).toLocalTime()
     TextButton(onClick = { onPick(local.hour * 60 + local.minute) }) {

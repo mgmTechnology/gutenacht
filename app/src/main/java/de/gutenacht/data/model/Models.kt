@@ -15,7 +15,7 @@ data class TimerState(
     /** Endzeit stammt vom Nachtplan und darf von ihm angepasst werden. */
     val planManaged: Boolean = false,
 ) {
-    /** Unbefristet: läuft, bis der Nutzer (oder der eigene Wecker) beendet. */
+    /** Unbefristet: läuft, bis der Nutzer beendet. */
     val isOpenEnded: Boolean get() = endTimeMillis == END_OPEN
 
     companion object {
@@ -31,17 +31,6 @@ data class NightPlan(
     val days: Set<Int> = (1..7).toSet(),
     val mode: MuteMode = MuteMode.DND,
     val endAtAlarm: Boolean = false,
-)
-
-/** Eigener Wecker. Ohne Wochentage klingelt er einmalig. */
-data class WakeSettings(
-    val enabled: Boolean = false,
-    val minute: Int = 6 * 60 + 30,
-    val days: Set<Int> = (1..5).toSet(),
-    val snoozeMinutes: Int = 10,
-    val vibrate: Boolean = true,
-    /** false = Wecker nur mit Vibration. */
-    val sound: Boolean = true,
 )
 
 enum class AppTheme(val label: String) {
@@ -69,5 +58,4 @@ data class Settings(
     val notifyOnEnd: Boolean = false,
     val extendMinutes: Int = 15,
     val plan: NightPlan = NightPlan(),
-    val wake: WakeSettings = WakeSettings(),
 )

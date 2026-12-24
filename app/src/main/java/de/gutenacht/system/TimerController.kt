@@ -91,7 +91,7 @@ class TimerController(
     }
 
     private suspend fun plannedEnd(plan: NightPlan): Long {
-        val alarm = context.nextWakeAlarmMillis(repo.currentSettings().wake)
+        val alarm = context.nextWakeAlarmMillis()
             ?.takeIf { plan.endAtAlarm }
             ?.let { Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()) }
         return TimerLogic.planEnd(
